@@ -5,11 +5,13 @@
     "faq",
     "useful-sites",
     "---Configuration---",
+    "config/intro",
     "config/leaf-global",
+    "config/leaf-loader",
     "config/gale-global",
     "config/gale-world-defaults",
     "config/jvm-flags",
-    "---How To---",
+    "---How to---",
     "how-to/migration",
     "how-to/updating-and-downgrading",
     "how-to/backup",
@@ -17,10 +19,14 @@
     "how-to/optimize-java-flags",
     "how-to/setup-sentry",
     "---Development---",
-    "dev/guide",
     "dev/api",
     "dev/download-api",
-    "dev/contributing"
+    "dev/create-leaf-fork",
+    "---Contributing---",
+    "contributing/intro",
+    "contributing/build",
+    "contributing/patches",
+    "contributing/pull-requests"
   ],
   "root": true
 }
