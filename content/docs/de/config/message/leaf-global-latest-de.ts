@@ -383,7 +383,7 @@ const de: ConfigMessages<typeof config> = {
     },
     "region-format": {
       __desc__: `Linear ist ein Region-Format, das [zstd-Kompression](https://facebook.github.io/zstd/) anstelle von zlib wie in Vanilla Minecraft verwendet. Dieses Format spart etwa ~50% Speicherplatz und verbessert den Durchsatz beim Laden/Speichern von Chunks, insbesondere bei der Behebung von I/O-Engpässen in extrem großen Welten.<br>
-                Der [Region Converter](https://github.com/LuminolMC/region_converter) dient dazu, deine Welten zwischen verschiedenen Formaten zu konvertieren, wie z. B. Minecraft Anvil, Linear oder Buffered Linear.<br>`,
+                Der [Region Converter](https://github.com/MonnaiRealms/region_converter) dient dazu, deine Welten zwischen verschiedenen Formaten zu konvertieren, wie z. B. Minecraft Anvil, Linear oder Buffered Linear.<br>`,
       "format-name": {
         desc: `Das Format, das zum Speichern von Chunk-Daten in Region-Dateien verwendet wird.<br>
                     <br>

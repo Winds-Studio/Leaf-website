@@ -394,7 +394,7 @@ const en: ConfigMessages<typeof config> = {
     },
     "region-format": {
       __desc__: `Linear 是一种区域文件格式，它使用 [zstd 压缩](https://facebook.github.io/zstd/) 来替代 MC 原版使用的 zlib 压缩。该格式可节省约 50% 的磁盘空间，并提升区块加载/保存吞吐量，尤其适用于超大型世界存在 I/O 瓶颈的场景。<br>
-            你可以使用 [Region Converter](https://github.com/LuminolMC/region_converter) 在 MC 原版 Anvil、Linear 和 Buffered Linear 等区域格式之间转换世界数据。<br>`,
+            你可以使用 [Region Converter](https://github.com/MonnaiRealms/region_converter) 在 MC 原版 Anvil、Linear 和 Buffered Linear 等区域格式之间转换世界数据。<br>`,
       "format-name": {
         desc: `用于保存区块数据的区域格式。<br>
                 <br>

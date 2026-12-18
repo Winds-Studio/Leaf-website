@@ -394,7 +394,7 @@ const leafGlobalLatestEn: ConfigMessages<typeof config> = {
     },
     "region-format": {
       __desc__: `Linear is a region format that uses [zstd compression](https://facebook.github.io/zstd/) instead of zlib in vanilla Minecraft. This format saves about ~50% of disk space and improves chunk load/save throughput, especially when addressing I/O bottlenecks for extremely large worlds.<br>
-                [Region Converter](https://github.com/LuminolMC/region_converter) is here for converting your worlds between various formats, such as Minecraft Anvil, Linear, or Buffered Linear.<br>`,
+                [Region Converter](https://github.com/MonnaiRealms/region_converter) is here for converting your worlds between various formats, such as Minecraft Anvil, Linear, or Buffered Linear.<br>`,
       "format-name": {
         desc: `The format used for saving chunk data in region files.<br>
                     <br>
