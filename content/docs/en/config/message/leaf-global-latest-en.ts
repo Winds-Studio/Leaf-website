@@ -387,7 +387,7 @@ const leafGlobalLatestEn: ConfigMessages<typeof config> = {
                 </ul>
                 <br>
                 <div class="tip custom-block">
-                <p class="custom-block-title custom-block-title-default">Want to Go Deeper?</p>
+                <p class="custom-block-title custom-block-title-default">Want to go deeper?</p>
                 If you are using the Leaf API for your plugins. Or running on Leaf and using reflection to get TPS, you can use \`Bukkit#getTPSIncluding5SecondAverage\`, to get the TPS array including 5-second TPS \`[5s, 1m, 5m, 15m]\`.<br>
                 Also, you can use \`Bukkit#get5SecondTPSAverage\` to get the average value of 5-second TPS in \`double\`.
                 </div>`,
@@ -722,7 +722,7 @@ const leafGlobalLatestEn: ConfigMessages<typeof config> = {
                     <br>
                     Format: \`[villager]\` or \`[villager, zombified_piglin]\` (You can find all entity types in [Paper's Javadoc](https://jd.papermc.io/paper/1.21.11/org/bukkit/entity/EntityType.html)).<br>
                     <br>
-                    [💡 Want to Go Deeper?](guides/dab-blacklist-format)`,
+                    [💡 Want to go deeper?](guides/dab-blacklist-format)`,
       },
       "dont-enable-if-in-water": {
         desc: `Whether the non-aquatic entities in the water will be excluded by DAB. This can fix [Pufferfish#58](https://github.com/pufferfish-gg/Pufferfish/issues/58).<br>
