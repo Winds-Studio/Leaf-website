@@ -1,0 +1,150 @@
+---
+title: Migration
+description: "How to migrate between Leaf and other server software"
+---
+
+## Migrate to Leaf
+
+As mentioned on the homepage, migrating to Leaf from other server software is very easy.
+
+<Callout type="warn" title="Cross Minecraft version migration">
+    It's better to migrate under same Minecraft version. If you need to migrate
+    cross-version, upgrade to the target Minecraft version first, then migrate
+    to Leaf.
+</Callout>
+
+If you need any help, feel free to join [Leaf Discord](../getting-started#contact) and ask in the support forum.
+
+### From Paper/Paper forks
+
+<Callout title="Migrate From Folia/Folia forks">
+    If you are from Folia or its fork, you need to consider your migration
+    decision cautiously. Generally, you should not switch back to Paper
+    ecosystem if you are on Folia or its fork.
+</Callout>
+
+#### Before you start [step]
+
+Close your server instance before the migration.
+
+It's recommended to take a full backup before migrating to another server software, just in case. Please read [Backup your server](./backup) for more detail.
+
+#### Download latest Leaf [step]
+
+Go to [Download](../../download), download the latest Leaf JAR with the corresponding Minecraft version.
+
+#### Replace server JAR [step]
+
+Replace your current server JAR with Leaf JAR, then update the JAR filename in your startup script or panel's startup command if needed.
+
+#### Start server [step]
+
+Start your server. All other server configurations, like `bukkit.yml`, `config/paper-global.yml`, will be kept and used by Leaf, no need to reset.
+
+Leaf will create `config/leaf-loader.yml` at the first server start, and then shutdown immediately.
+
+Check [Leaf loader config](../config/leaf-loader), change options you like, and start your server again.
+
+Done! You are all set.
+
+### From CraftBukkit/Spigot
+
+- **After 26.1**: Due to CraftBukkit and Spigot use different world directory structure than Vanilla, you need to migrate to vanilla first, then follow [From Paper/Paper forks](#from-paperpaper-forks) for the migration.
+
+- **Before 26.1**: you can follow [From Paper/Paper forks](#from-paperpaper-forks) for the migration.
+
+### From Vanilla
+
+The world directory structure will be automatically changed once migrating to Leaf.
+
+Follow [From Paper/Paper forks](#from-paperpaper-forks) for the migration.
+
+### From Fabric/Forge/NeoForge
+
+Leaf does not support mods that add new items, blocks, or special things. In other way, if your modded server requires client to join with specific mods, it can not be migrated to Leaf. The server will not start or data from your mods will be lost.
+
+If you only have server-side-only mods, you need to find alternative Paper plugins or datapacks providing similar features.
+
+Fabric, Forge, or NeoForge server uses the same world directory structure as Vanilla, follow [From Paper/Paper forks](#from-paperpaper-forks) for the migration.
+
+## Migrate to other server software
+
+You may have some demands to migrate from Leaf, and it's expected that your server may has lower performance than before.
+
+It's also possible that some things are broken due to lack of Leaf's feature, such as Purpur's [six-row Ender Chest](https://purpurmc.org/docs/purpur/configuration/#six-rows), Linear region format, and etc.
+
+<Callout type="warn" title="Cross Minecraft version migration">
+    It's better to migrate under same Minecraft version. If you need to migrate
+    cross-version, upgrade to the target Minecraft version first, then migrate
+    to other server software.
+</Callout>
+
+If you need any help, feel free to join [Leaf Discord](../getting-started#contact) and ask in the support forum.
+
+### To Paper/Paper forks
+
+Steps for migrating to Paper or its fork is similar as migrating to Leaf. You need to replace Leaf JAR with the JAR of server software you want to switch to.
+
+Follow [From Paper/Paper forks](#from-paperpaper-forks) for the migration.
+
+Additionally, if you want to migrate to Folia or its fork, you need to check whether all of your plugins support Folia, otherwise you need to find alternatives.
+
+### To CraftBukkit/Spigot
+
+You should not migrate to CraftBukkit or Spigot. They are outdated and there is no reason to use theme.
+
+### To Vanilla
+
+#### Before you start [step]
+
+Close your server instance before the migration.
+
+It's recommended to take a full backup before migrating to another server software, just in case. Please read [Backup your server](./backup) for more detail.
+
+#### Move world directories [step]
+
+Paper uses a different world directory structure than Vanilla, and so does Leaf. You need to move some files or folders manually, depends on the Minecraft version.
+
+<Callout title="Note">
+    Steps below assume that `level-name` in `server.properties` is the default
+    value `world`. If you set another level name, replace `world` with your
+    `level-name` value accordingly.
+</Callout>
+
+<Tabs items={["26.1 and later", "Before 26.1"]}>
+  <Tab value="26.1 and later">
+    Move files below:
+    - `game_rules.dat`
+    - `scheduled_events.dat`
+    - `wandering_trader.dat`
+    - `weather.dat`
+    - `world_gen_settings.dat`
+
+    from `world/dimensions/minecraft/overworld/data/minecraft/` to `world/data/minecraft/`
+
+  </Tab>
+  <Tab value="Before 26.1">
+    Before 26.1, Paper keeps each world in separate folder. But in Vaniila, they are all in `world` folder.
+
+    Thus, you need to move world folders in the table below back to Vanilla's directory.
+
+    | World     | Leaf (before)        | Vanilla (after) |
+    | --------- | -------------------- | --------------- |
+    | Overworld | `world`              | `world`         |
+    | Nether    | `world_nether/DIM-1` | `world/DIM-1`   |
+    | The End   | `world_the_end/DIM1` | `world/DIM1`    |
+
+  </Tab>
+</Tabs>
+
+#### Replace server JAR [step]
+
+Replace Leaf JAR with Vanilla server JAR, then update the JAR filename in your startup script or panel's startup command if needed.
+
+#### Start server [step]
+
+### To Fabric/Forge/NeoForge
+
+Fabric, Forge, or NeoForge server uses the same world directory structure as Vanilla, follow [To Vanilla](to-vanilla) for the migration.
+
+Modded server doesn't support Paper plugins. You may need to find alternative mods providing similar features.
