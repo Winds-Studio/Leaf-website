@@ -1,0 +1,27 @@
+---
+title: Leaf loader config
+description: "Every option in Leaf loader configuration"
+---
+
+import leafLoaderEn from "./message/leaf-loader-en.ts"
+import { ConfigViewer } from "@/components/config/config-viewer"
+import leafLoader from "@/components/config/data/leaf-loader"
+
+Leaf starts through its own loader, [QuantumLeaper](https://github.com/Winds-Studio/QuantumLeaper), for providing some useful features.
+
+On the first start, it creates `config/leaf-loader.yml` and stops, so you can edit the file before the server starts.
+
+## Config
+
+Click each option to view its details.
+
+<ConfigViewer data={leafLoader} messages={leafLoaderEn} version="latest" />
+
+## Auto update
+
+Auto update helps you save time on server maintenance and get rid of checking Leaf updates regularly. It downloads the latest Leaf build for the same Minecraft version and applies it on the next server start.
+
+There are two channels you can select:
+
+- `stable`, follows stable builds. These builds are considered as no known critical issues, and suitable for production servers.
+- `experimental`, follows the latest build. These builds may have critical bugs or issues, and not recommend for production use. They are for users who want latest features and experimental optimization.
