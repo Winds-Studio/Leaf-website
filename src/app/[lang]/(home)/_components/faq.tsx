@@ -65,7 +65,7 @@ const Faq = ({ dist, locale }: { dist: LanguageCopy["home"]["faq"]; locale: Loca
           sub={
             <Link
               href={`/${locale}/docs/faq`}
-              className="underline decoration-(--border) underline-offset-4 transition-colors hover:text-fd-primary hover:decoration-fd-primary dark:hover:text-fd-accent-foreground dark:hover:decoration-fd-accent-foreground"
+              className="hover:text-fd-primary hover:decoration-fd-primary dark:hover:text-fd-accent-foreground dark:hover:decoration-fd-accent-foreground underline decoration-(--border) underline-offset-4 transition-colors"
             >
               {dist.head.sub}
             </Link>
