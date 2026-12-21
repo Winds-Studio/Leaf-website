@@ -18,6 +18,7 @@
     "how-to/optimize-leaf-server",
     "how-to/optimize-java-flags",
     "how-to/setup-sentry",
+    "how-to/setup-global-eula",
     "---Entwicklung---",
     "dev/api",
     "dev/download-api",
