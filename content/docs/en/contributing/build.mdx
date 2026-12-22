@@ -1,0 +1,108 @@
+---
+title: Build
+description: "Build Leaf from source and run a test server"
+---
+
+import { Callout } from "fumadocs-ui/components/callout"
+
+## Requirements
+
+- Git, with `user.name` and `user.email` set
+- JDK 25 (21 on `ver/1.21.11`)
+- An IDE, [IntelliJ IDEA](https://www.jetbrains.com/idea/) is recommended
+- Several GB of free disk space
+
+If you're on Windows, it's recommended to use [WSL 2](https://learn.microsoft.com/windows/wsl/install), because applying patches is much faster there. Clone Leaf inside WSL, e.g., `~/Leaf`, not under `/mnt/c`.
+
+### Long paths on Windows
+
+If you're on Windows and don't use WSL, enable long paths before building. Some file paths can be longer than the 260-character limit of Windows, and applying patches may fail with [`Command finished with 128 exit code`](https://github.com/PaperMC/paperweight/issues/50).
+
+1. Enable long paths in Git:
+
+   ```bash
+   git config --global core.longpaths true
+   ```
+
+2. Enable [long paths in Windows](https://learn.microsoft.com/windows/win32/fileio/maximum-file-path-limitation). Run this command in PowerShell as administrator, then restart Windows:
+
+   ```powershell
+   New-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem" -Name "LongPathsEnabled" -Value 1 -PropertyType DWORD -Force
+   ```
+
+## Set up
+
+Clone the repository and apply all patches:
+
+```bash
+git clone https://github.com/Winds-Studio/Leaf.git
+cd Leaf
+./gradlew applyAllPatches
+```
+
+Don't download the source as a ZIP file, because the build only works in a Git repository.
+
+The default branch is for the latest Minecraft version. Other versions are in the `ver/<version>` branches.
+
+If applying fails, check [Conflicts and recovery](./patches/recovery#apply-fails) to fix it.
+
+<Callout type="warn">
+  If you have applied patches before, read [Before you start](./patches/check) first. Applying again
+  discards the changes that you haven't rebuilt into patches.
+</Callout>
+
+## Set up IntelliJ IDEA
+
+Open the root directory as a Gradle project. After applying patches, reload the Gradle project so that IDEA can index the source code.
+
+### Track the source directories
+
+The [source directories](./patches/concepts#source-directories) have their own Git history, and the root repository ignores them. If you add them to IDEA, you can view your changes, commit them, and check which patch changed a line without leaving the IDE.
+
+1. Apply the patches first, so that the directories exist.
+2. Go to **Settings** > **Version Control** > **Directory Mappings**.
+3. Add these directories, and make sure their VCS is **Git**:
+   - `leaf-server/src/minecraft/java`
+   - `leaf-server/src/minecraft/resources`
+   - `paper-server`
+   - `paper-api`
+
+   IDEA may have already listed them under **Unregistered roots**. In this case, select them and click **+**. Otherwise, click **+** and choose each directory manually.
+
+4. Keep the mapping of the root directory, then click **OK**.
+
+<Callout title="Check the repository before committing" type="warn">
+  The **Commit** window now shows changes from all repositories together. Only select the files of
+  the repository you want to commit to.
+</Callout>
+
+## Build and run
+
+```bash
+./gradlew createLeafclipJar   # leaf-server/build/libs/leaf-leafclip-<version>.jar
+./gradlew runDevServer        # test server from compiled classes, in run/
+./gradlew runLeafclip         # test server from the JAR
+```
+
+## Test API changes from a plugin
+
+To test your API changes in a plugin, publish Leaf to your local Maven repository first:
+
+```bash
+./gradlew publishToMavenLocal
+```
+
+Then in your plugin, add `mavenLocal()` as the first repository, and use `cn.dreeam.leaf:leaf-api:<mcVersion>.local-SNAPSHOT` as the dependency, e.g., `26.3.local-SNAPSHOT` for the version.
+
+Remember to remove `mavenLocal()` after testing. Check the [Gradle docs](https://docs.gradle.org/current/userguide/declaring_repositories.html#sec:case-for-maven-local) for the reason.
+
+## Version differences
+
+The tasks to apply, rebuild, and fix up patches are the same on all branches. Here are the other differences:
+
+|                                                           | `ver/26.2` and later | `ver/1.21.11`              |
+| --------------------------------------------------------- | -------------------- | -------------------------- |
+| JDK                                                       | 25                   | 21                         |
+| Build the server JAR                                      | `createLeafclipJar`  | `createMojmapPaperclipJar` |
+| Run the server JAR                                        | `runLeafclip`        | `runPaperclip`             |
+| [Patch editing tasks](./patches/modify#with-gradle-tasks) | Yes                  | No                         |

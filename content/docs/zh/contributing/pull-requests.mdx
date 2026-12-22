@@ -1,0 +1,105 @@
+---
+title: 提交 PR
+description: "我们接受什么样的改动、代码风格以及如何提交 PR"
+---
+
+请在开始之前阅读本页，确认你的改动是否适合 Leaf，以及需要遵守哪些规则。
+
+## 我们接受什么样的改动
+
+每个补丁都会影响所有 Leaf 用户，并且需要在之后的每次 Minecraft 更新中持续维护。所以，请让一个补丁只专注于一件事。
+
+你的改动应该保持原版和 Paper 的行为。如果改动本身就是为了改变行为，请让它可以在配置中关闭。
+
+如果你修改了热点路径、多线程或内存布局，请说明为什么是安全的，以及你是如何测量的。
+
+如果这是你的第一次贡献，可以从问题修复、配置项和文档开始。
+
+## 理解你的代码
+
+**你必须理解自己提交的代码。** 如果你无法解释它做了什么、为什么需要它，以及它如何与服务端的其他部分相互影响，我们会关闭 PR。
+
+你可以使用 AI 编写代码或 PR 描述，只要在 PR 模板中注明即可。但是，请不要直接提交未经整理的大段 AI 输出。用几句话说明问题、改动和风险就好，不需要列出每个文件或复述 diff。
+
+维护者在审查 PR 时可能会向你提问，请用你自己的理解来回答，不要直接粘贴 AI 的回答。
+
+## 标记改动
+
+请标记你对 Minecraft 或 Paper 代码的每处改动，这样我们在更新 Leaf 时才能找到它们：
+
+```java
+entity.getWorld().dontBeStupid(); // Leaf - Fix stupid behavior
+
+// Leaf start - Use plugin-set spawn
+Location spawnLocation = ((CraftWorld) entity.getWorld()).getSpawnLocation();
+entity.teleport(spawnLocation);
+// Leaf end - Use plugin-set spawn
+```
+
+- 在注释中使用补丁名，也就是 commit 标题。补充说明可以写在 `-` 或 `;` 之后。
+- 保留 Paper、Purpur、Gale 等其他项目已有的注释，把你的注释加在同一行的后面。
+- Javadoc 改动、Leaf 自己的文件，以及由你的补丁创建的文件不需要标记。
+
+## 代码风格
+
+- 遵循周围代码的风格。只要可读，长一点的行也没问题。
+- 避免使用 `var`。它会隐藏类型，让补丁更难阅读和更新。
+- 不要重新格式化或调整你没有修改的代码，这会造成补丁冲突。
+- 在不是由你的补丁创建的文件中，使用全限定类名，不要新增 import。import 经常会造成冲突。
+
+  ```java
+  public final org.bukkit.Location newLocation; // Leaf - Add location
+  ```
+
+  如果某个类型在同一文件中使用很多次，可以导入它，并加上 `// Leaf - <补丁名>` 注释。
+
+## 代码注释
+
+只有当代码本身无法说明原因时才添加注释，例如线程安全、与原版或 Paper 不同的行为，或者针对某个 bug 的临时解决方法。注释应该解释为什么，而不是代码做了什么：
+
+```java
+// A plugin may have removed the entity during the event above
+if (entity.isRemoved()) return;
+```
+
+- 注释使用英文并保持简短，修改代码时同步更新注释。
+- 不要留下注释掉的代码、猜测，或 AI 生成的逐行讲解。
+- `leaf-api` 中的公开 API 必须有 Javadoc。使用 `/** */`，不要使用 `///`。
+
+## 补丁说明
+
+commit message 的正文会成为补丁文件开头的补丁说明。如果你的改动不直观，请说明为什么要这样改，以及更新这个补丁时需要知道什么。
+
+如果补丁移植自其他项目，请在补丁说明中注明来源：
+
+```
+Original project: https://github.com/<owner>/<project>
+Original license: <license>
+```
+
+要修改已有补丁的说明，请 [reword 对应的 commit](./patches/modify#其他改动)。
+
+## 提交 PR
+
+- 从 **个人账号** 的 fork 提交 PR，不要使用组织账号。我们经常会在合并前推送小修复或 rebase PR，但 GitHub [不允许](https://github.com/isaacs/github/issues/1681) 对组织账号的 fork 这样做。
+- 目标分支选择你所修改的 Minecraft 版本对应的分支。
+- 提交重建后的 `.patch` 文件，以及你修改过的 Leaf 文件。
+- 简要说明你改了什么、为什么要改，以及如何测试。对于性能改动，还需要说明你是如何测量的。
+- 如果某个 commit 不影响构建，例如文档改动，请在 commit message 中加上 `[ci skip]`。
+
+## Rebase PR
+
+如果提交 PR 后目标分支有更新，你可能需要 rebase。下面的 `upstream` 指 Leaf 官方仓库对应的 remote。
+
+1. Rebase 你的分支：
+
+   ```bash
+   git fetch upstream
+   git rebase upstream/<分支>
+   ```
+
+   如果 `.patch` 文件有冲突，先使用上游的版本，应用补丁后再重新做你的改动。
+
+2. 运行 `./gradlew applyAllPatches`，并 [修复无法应用的补丁](./patches/recovery#应用补丁失败)。
+3. 确认你新增的补丁仍然在最后。如果不是，用 `git rebase -i file` 移动它们。
+4. 重建你修改过的补丁，提交它们，然后 force push 你的分支。

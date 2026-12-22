@@ -25,9 +25,9 @@
     "dev/create-leaf-fork",
     "---贡献指南---",
     "contributing/intro",
+    "contributing/pull-requests",
     "contributing/build",
-    "contributing/patches",
-    "contributing/pull-requests"
+    "contributing/patches"
   ],
   "root": true
 }

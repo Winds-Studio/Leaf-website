@@ -1,0 +1,45 @@
+---
+title: 新增补丁
+description: "如何为 Minecraft、Paper 服务端或 Paper API 新增 feature patch"
+---
+
+要新增补丁，需要在源码目录中新增一个 commit，然后重建补丁。开始前，请确认已应用最新的补丁，并且源码目录中没有未完成的改动，详见 [开始之前](./check)。
+
+## 新增 feature patch
+
+下面以修改 Minecraft 代码为例。如果要修改 Paper 服务端或 Paper API，请换成 `paper-server` 或 `paper-api`。
+
+1. 进入源码目录：
+
+   ```bash
+   cd leaf-server/src/minecraft/java
+   ```
+
+2. 修改代码，并用 `// Leaf` 注释 [标记你的改动](../pull-requests#标记改动)。
+3. 提交你的改动：
+
+   ```bash
+   git add .
+   git commit -m "Optimize something in ServerLevel"
+   ```
+
+   commit 标题会成为补丁名，正文会成为 [补丁说明](../pull-requests#补丁说明)。
+
+4. 回到 Leaf 的 **根目录**，重建补丁：
+
+   ```bash
+   ./gradlew rebuildMinecraftPatches   # 或 rebuildPaperServerPatches、rebuildPaperApiPatches
+   ```
+
+5. [检查结果](./modify#重建与检查)，然后提交新的补丁文件。在这个例子中是 `leaf-server/minecraft-patches/features/NNNN-Optimize-something-in-ServerLevel.patch`。
+
+## 提示
+
+- `git add .` 会添加源码目录中的所有改动。如果有无关的改动，请只添加你需要的文件。
+- 把新的 commit 放在最后。如果插入到已有的 commit 之间，它之后的所有补丁都会重新编号。
+
+## API 改动
+
+API 改动通常需要两个同名的补丁：在 `paper-api` 中添加 API，在 `paper-server` 中实现它。
+
+如果是 Leaf 独有的 API，例如新的事件，可以直接放在 `leaf-api/src/main/java` 中，不需要补丁。

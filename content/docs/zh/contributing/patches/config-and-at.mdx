@@ -1,0 +1,90 @@
+---
+title: 配置项、AT 与其他文件
+description: "Leaf 配置项、访问转换器和 Minecraft 资源"
+---
+
+## 配置项
+
+Leaf 的配置项位于 `leaf-server/src/main/java/org/dreeam/leaf/config/modules/<分类>/` 下的配置模块中。它们是 Leaf 自己的代码，可以直接在根仓库中提交。
+
+### 全局配置
+
+`leaf-global.yml` 中的配置项使用 `ConfigModule` 和静态字段，Leaf 会自动加载这些模块。下面的例子添加了 `misc.my-feature.enabled`：
+
+```java
+package org.dreeam.leaf.config.modules.misc;
+
+import org.dreeam.leaf.config.*;
+import org.dreeam.leaf.config.annotations.*;
+
+@ConfigClassInfo(category = ConfigCategory.MISC, name = "my-feature")
+public class MyFeature implements ConfigModule {
+
+    @ConfigInfo(name = "enabled", comments = {
+        "English comment shown in the config file.",
+        "中文注释。"
+    })
+    public static boolean enabled = false; // 默认值
+}
+```
+
+在补丁代码中使用全限定类名，这样就不需要新增 import：
+
+```java
+if (org.dreeam.leaf.config.modules.misc.MyFeature.enabled) { // Leaf - My feature
+```
+
+### 世界配置
+
+如果某个配置项可以在每个世界中设置不同的值，请把它放在 `leaf-world-defaults.yml` 中。在对应分类的 `world` 包中创建模块，改为实现 `WorldConfigModule`，并且不要使用静态字段。然后把模块添加到 `LeafWorldConfig`：
+
+```java
+public MyFeature myFeature = new MyFeature();
+```
+
+在补丁代码中，从世界获取它：
+
+```java
+if (level.leafConfig().myFeature.enabled) { // Leaf - My feature
+```
+
+### 注解
+
+- `@HotReloadUnsupported`：该配置项或整个模块无法通过 `/leaf reload` 重载。
+- `@Experimental`：该配置项仍在积极测试中。
+- `@DoNotLoad`：该字段不是配置文件中的配置项，例如在 `onLoaded()` 中根据其他配置项计算出的值。
+
+### 文档
+
+如果你新增或修改了配置项，请同时更新 [配置文档](../../config/intro) 中对应的配置项。文档位于 [Leaf-website](https://github.com/Winds-Studio/Leaf-website) 仓库。
+
+## 访问转换器
+
+访问转换器（AT）可以把 Minecraft 的类、字段和方法改为 public，或移除它们的 `final` 修饰符。如果需要访问私有成员，请使用 AT，不要使用反射。
+
+1. 在 `build-data/leaf.at` 中添加一行，格式见 [NeoForge 文档](https://docs.neoforged.net/docs/advanced/accesstransformers/)。
+
+   ```
+   public net.minecraft.server.level.ServerChunkCache mainThread
+   public-f net.minecraft.world.entity.Entity someFinalField
+   public net.minecraft.world.level.Level someMethod(Lnet/minecraft/core/BlockPos;)Z
+   ```
+
+2. 如果 Minecraft 源码目录中有未保存的改动，请先提交并重建。然后重新应用补丁，使 AT 生效：
+
+   ```bash
+   ./gradlew applyMinecraftPatches
+   ```
+
+3. 把 `build-data/leaf.at` 与需要它的补丁一起提交。
+
+AT 只会修改 Minecraft 代码，但你也可以在 Paper 服务端代码中访问这些修改过的成员。
+
+## Minecraft 资源
+
+Minecraft 资源只支持 file patch。修改 `leaf-server/src/minecraft/resources` 中的文件，然后运行：
+
+```bash
+./gradlew fixupMinecraftResourcePatches   # 包含该目录中的所有改动
+./gradlew rebuildMinecraftResourcePatches
+```

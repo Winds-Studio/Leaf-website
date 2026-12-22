@@ -1,0 +1,118 @@
+---
+title: Modifying a patch
+description: "How to change an existing feature, file, or single-file patch"
+---
+
+import { Callout } from "fumadocs-ui/components/callout"
+
+Different [types of patches](./concepts#patch-types) have different steps:
+
+| Patch                                                              | Steps                           |
+| ------------------------------------------------------------------ | ------------------------------- |
+| [Feature patch](#feature-patch) (`features/`)                      | Rebase, edit, continue, rebuild |
+| [File patch](#file-patch) (`sources/`, `resources/`, `files/`)     | Edit, fixup, rebuild            |
+| [Single-file patch](#single-file-patch) (`build.gradle.kts.patch`) | Edit, rebuild                   |
+
+For feature patches and file patches, make sure the latest patches are applied, and there are no unfinished changes in the source directory. Check [Before you start](./check) for more detail.
+
+## Feature patch
+
+1. Go to the source directory and start a rebase:
+
+   ```bash
+   cd leaf-server/src/minecraft/java   # or paper-server, paper-api
+   git rebase -i file
+   ```
+
+2. Git opens a list of patches. Find the patch you want to change, replace `pick` with `edit`, then save and close the list. Git will stop at that patch, and the patches after it are not applied yet.
+3. Edit the code, then continue the rebase:
+
+   ```bash
+   git add .
+   git rebase --continue
+   ```
+
+   Git adds your changes to the patch, and opens an editor for the commit message. Save and close it to keep the message. Then Git applies the patches after it.
+
+   If a later patch has conflicts, check [Rebase conflicts](./recovery#rebase-conflicts) to fix them.
+
+4. Once the rebase is finished, go back to the **root directory** of Leaf, and rebuild the patches:
+
+   ```bash
+   ./gradlew rebuildMinecraftPatches   # or rebuildPaperServerPatches, rebuildPaperApiPatches
+   ```
+
+5. [Check the result](#rebuild-and-check).
+
+### Other methods
+
+You can also use one of these methods to replace steps 1 to 3 above, then rebuild the patches in the same way. The result is the same, so choose the one you like.
+
+#### With Gradle tasks
+
+Leaf provides `patch editing` tasks, so you can do the rebase from the root directory:
+
+```bash
+./gradlew editMinecraftFeaturePatches     # or editPaperFeaturePatches, editApiFeaturePatches
+# Edit the code, then:
+./gradlew commitMinecraftFeatureChanges   # or commitPaperFeatureChanges, commitApiFeatureChanges
+./gradlew continueRebasing
+```
+
+- The `edit*` tasks open the editor you set in Git. If you run them in an IDE, use an editor that Git can wait for, e.g., `code --wait`.
+- The `commit*` tasks commit **all** changes in the source directory.
+- If you are rebasing multiple source directories at the same time, add `-PpatchTarget=minecraft`, `-PpatchTarget=paper`, or `-PpatchTarget=api` to `continueRebasing`.
+
+#### With a fixup commit
+
+If you want to edit the code with all patches applied, or don't want to use the interactive editor, you can make the change first, then merge it into the patch:
+
+```bash
+git log --oneline file..HEAD   # Find the commit by its patch name
+git add .
+git commit --fixup <hash>
+git -c sequence.editor=: rebase -i --autosquash file
+```
+
+If you want to change multiple patches, you can create a fixup commit for each of them, and only rebase once.
+
+### Other changes
+
+You can also use `git rebase -i file` for these changes. Rebuild the patches after the rebase.
+
+- **Change the patch name or patch notes**: Replace `pick` with `reword`.
+- **Remove a patch**: Replace `pick` with `drop`.
+- **Move a patch**: Move its line. The patches in between will be renumbered.
+- **Merge two patches**: Put them next to each other, and replace `pick` with `squash` or `fixup` for the second one.
+
+## File patch
+
+Edit the code in the source directory directly. You don't need to rebase or commit. Then run these tasks from the root directory:
+
+```bash
+./gradlew fixupMinecraftSourcePatches   # or fixupMinecraftResourcePatches, fixupPaperServerFilePatches, fixupPaperApiFilePatches
+./gradlew rebuildMinecraftPatches       # or rebuildPaperServerPatches, rebuildPaperApiPatches
+```
+
+<Callout type="warn">
+  The fixup task includes **all** changes in the source directory, even untracked files. Commit or
+  stash unrelated changes first.
+</Callout>
+
+## Single-file patch
+
+`leaf-server/build.gradle.kts` and `leaf-api/build.gradle.kts` are generated from Paper's build scripts and the `build.gradle.kts.patch` file next to them. Edit the generated file directly, then rebuild:
+
+```bash
+./gradlew rebuildPaperSingleFilePatches
+```
+
+Don't apply patches before rebuilding. Otherwise, the build scripts will be generated again, and you will lose your changes.
+
+## Rebuild and check
+
+Only rebuild the patches of the source directory you changed. `rebuildAllServerPatches` rebuilds both Minecraft and Paper server patches, so it may also include your unfinished commits in the other one.
+
+After rebuilding, review the changes of the root repository in IntelliJ IDEA, GitHub Desktop, or any Git tool you like. You can also run `git diff HEAD`.
+
+You should only see the patches you changed. If other patches are added, deleted, or renamed, the latest patches weren't applied before you started. Check [Rebuild deleted or changed other patches](./recovery#rebuild-deleted-or-changed-other-patches) to fix it.

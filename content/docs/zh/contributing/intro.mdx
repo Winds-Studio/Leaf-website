@@ -1,0 +1,34 @@
+---
+title: 概述
+description: "如何构建 Leaf、通过补丁修改代码并提交 PR"
+---
+
+import { Callout } from "fumadocs-ui/components/callout"
+
+本章面向想要修改 Leaf 本身或为 Leaf 做贡献的人，内容包括从源码构建 Leaf、通过补丁修改 Paper 和 Minecraft 代码，以及提交 PR。
+
+本指南以 `ver/26.3` 为准。如果你使用旧分支，请先查看 [版本差异](./build#版本差异)。
+
+## 从哪里开始
+
+1. 阅读 [提交 PR](./pull-requests)，了解我们接受什么样的改动，以及需要遵守的代码规则。
+2. [构建](./build) Leaf。
+3. 阅读 [概念](./patches/concepts) 和 [开始之前](./patches/check)。
+4. [新增](./patches/add) 或 [修改](./patches/modify) 补丁。
+5. [提交 PR](./pull-requests#提交-pr)。
+
+以下页面可以在需要时再看：
+
+- [冲突与恢复](./patches/recovery)
+- [配置项、AT 与其他文件](./patches/config-and-at)
+
+如果你不打算修改 Leaf，而是想基于 Leaf 开发，请查看 [API 使用指南](../dev/api)、[下载 API](../dev/download-api) 或 [创建 Leaf 分支](../dev/create-leaf-fork)。
+
+## AI 编程助手
+
+<Callout title="请使用能力足够的模型" type="warn">
+  建议使用中档或更强的模型，例如 Claude Sonnet 或 Opus。在我们的测试中，Claude Haiku、GPT Luna
+  等小模型经常直接手改 `.patch` 文件，或弄丢补丁。
+</Callout>
+
+AI 助手应遵守 Leaf 仓库中的 `AGENTS.md`。在页面 URL 后加上 `.md` 即可获取 Markdown 版本，例如 `https://www.leafmc.one/en/docs/contributing/patches/modify.md`。所有页面的索引见 [`/en/llms.txt`](https://www.leafmc.one/en/llms.txt)。

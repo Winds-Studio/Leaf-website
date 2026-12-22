@@ -1,0 +1,45 @@
+---
+title: Adding a patch
+description: "How to add a new feature patch for Minecraft, Paper server, or Paper API"
+---
+
+To add a patch, you need to add a new commit to the source directory, then rebuild. Before you start, make sure the latest patches are applied, and there are no unfinished changes in the source directory. Check [Before you start](./check) for more detail.
+
+## Add a feature patch
+
+This example changes Minecraft code. For Paper server or Paper API, use `paper-server` or `paper-api` instead.
+
+1. Go to the source directory:
+
+   ```bash
+   cd leaf-server/src/minecraft/java
+   ```
+
+2. Edit the code, and [mark your changes](../pull-requests#marking-changes) with `// Leaf` comments.
+3. Commit your changes:
+
+   ```bash
+   git add .
+   git commit -m "Optimize something in ServerLevel"
+   ```
+
+   The commit subject becomes the patch name, and the body becomes the [patch notes](../pull-requests#patch-notes).
+
+4. Go back to the **root directory** of Leaf, and rebuild the patches:
+
+   ```bash
+   ./gradlew rebuildMinecraftPatches   # or rebuildPaperServerPatches, rebuildPaperApiPatches
+   ```
+
+5. [Check the result](./modify#rebuild-and-check), then commit the new patch file. In this example, it's `leaf-server/minecraft-patches/features/NNNN-Optimize-something-in-ServerLevel.patch`.
+
+## Tips
+
+- `git add .` adds all changes in the source directory. If you have unrelated changes, only add the files you need.
+- Keep your new commit at the end. If you insert it between existing commits, all patches after it will be renumbered.
+
+## API changes
+
+An API change usually needs two patches with the same name. Add the API in `paper-api`, and implement it in `paper-server`.
+
+If the API only exists in Leaf, such as a new event, you can put it in `leaf-api/src/main/java` directly without a patch.

@@ -1,0 +1,104 @@
+---
+title: Conflicts and recovery
+description: "How to fix failed patches, rebase conflicts, and lost patches"
+---
+
+import { Callout } from "fumadocs-ui/components/callout"
+
+## Apply fails
+
+If a feature patch can't be applied, the task fails with `Failed to apply patches`, and the source directory stays in the middle of `git am`. All patches before the failed one are already applied.
+
+To fix it:
+
+1. Go to the source directory, e.g., `leaf-server/src/minecraft/java`, and run `git status`.
+2. Fix the failed patch based on the error:
+   - If you see `CONFLICT`, Git has added conflict markers to the files. Check [Resolving conflicts](#resolving-conflicts).
+   - If there are no conflicted files, e.g., the error is `Repository lacks necessary blobs to fall back on 3-way merge`, nothing in the patch was applied. Check [Applying with `--reject`](#applying-with---reject).
+3. Add your changes and continue. If another patch fails, go back to step 2.
+
+   ```bash
+   git add .
+   git am --continue
+   ```
+
+4. Once all patches are applied, go back to the **root directory** of Leaf, and rebuild the patches, e.g., `./gradlew rebuildMinecraftPatches`.
+
+<Callout title="Don't rebuild too early" type="warn">
+  Don't rebuild before `git am` is finished, or after you run `git am --abort`. Aborting removes all
+  feature patches from the source directory, and rebuilding will then delete their patch files.
+</Callout>
+
+### Resolving conflicts
+
+You can edit the files directly, or use a merge tool, such as the one in IntelliJ IDEA.
+
+The `HEAD` side is the current code, and the other side is the code from the patch. In most cases, you should keep the current code, and make the patch's change again on top of it.
+
+It's recommended to enable these Git settings, which make conflicts easier to resolve:
+
+```bash
+git config --global merge.conflictStyle zdiff3   # Also show the original code in conflicts
+git config --global rerere.enabled true          # Reuse your resolution when the same conflict happens again
+```
+
+### Applying with `--reject`
+
+Run this command to apply the parts of the patch that still fit:
+
+```bash
+git am --show-current-patch=diff | git apply --reject --ignore-whitespace
+```
+
+Git saves the other parts to `.rej` files next to the source files. Make these changes by hand, then delete the `.rej` files. Otherwise, `git add .` will add them to the patch.
+
+If you have another Leaf directory where this patch is applied, there is an easier way. Fetch the missing files from its source directory, then try again, and you will get normal conflict markers:
+
+```bash
+git fetch /path/to/other/Leaf/leaf-server/src/minecraft/java HEAD
+git am --retry
+```
+
+## Rebase conflicts
+
+When you change a patch, a later patch may have changed the same lines. In this case, the rebase stops and Git adds conflict markers to the files. This can also happen when you run the `fixup` tasks.
+
+1. Fix the conflicts. Check [Resolving conflicts](#resolving-conflicts) for more detail.
+2. Run `git add .`, then `git rebase --continue`. If the rebase stops again, repeat these steps.
+3. Once the rebase is finished, rebuild the patches.
+
+If you want to give up, run `git rebase --abort` to go back to the state before the rebase.
+
+## Rebuild deleted or changed other patches
+
+Rebuilding generates all patch files again from the commits in the source directory. If a patch file doesn't have a corresponding commit, it will be deleted.
+
+You can restore the patch file from the root repository:
+
+```bash
+git restore --staged --worktree -- leaf-server/minecraft-patches/features/0315-Some-patch.patch
+```
+
+Then [handle your unfinished changes](./check#if-you-have-unfinished-changes), apply the latest patches, and make your change again.
+
+## A `.patch` file was edited by hand
+
+Restore the file with `git restore -- <file>`, then make the change in the source directory instead.
+
+If you need to keep the edited patch, e.g., you copied it from another branch, apply the patches to make sure it works. Then rebuild once to clean up its format.
+
+## Lost changes after applying
+
+You may still find your old commits with `git reflog` in the source directory, but it's not guaranteed. It's always better to [back up your commits](./check#if-you-have-unfinished-changes) before applying.
+
+## Start over
+
+If you don't have anything to keep, you can apply all patches again:
+
+```bash
+./gradlew applyAllPatches
+```
+
+If it still fails and the error isn't related to patches, e.g., after switching to another Minecraft version, run `./gradlew cleanCache` first, then try again.
+
+If you still can't fix it, feel free to join [Leaf Discord](../../getting-started#contact) and ask.
