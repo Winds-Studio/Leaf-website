@@ -1,0 +1,89 @@
+---
+title: Concepts
+description: "Patches, source directories, and Gradle tasks"
+---
+
+import { Callout } from "fumadocs-ui/components/callout"
+
+The Leaf repository doesn't contain the source code of Paper or Minecraft. It only contains **patches**, which are files that describe what Leaf changes in that code.
+
+To change something, you need to go through these steps:
+
+1. **Apply** the patches to the source code. This gives you the full source code with Leaf's changes in four **source directories**.
+2. Edit the code in the source directory, and commit your change there.
+3. **Rebuild** the patches. This applies your changes in the source code to the `.patch` files, and then you can commit these files to Leaf.
+
+Don't edit, rename, or reorder `.patch` files by hand.
+
+## Source directories
+
+There are four source directories. Choose the one that contains the code you want to change:
+
+| Source directory                      | Contains                                              | Patch directory                                       |
+| ------------------------------------- | ----------------------------------------------------- | ----------------------------------------------------- |
+| `leaf-server/src/minecraft/java`      | Minecraft server code (`net.minecraft`, `com.mojang`) | `leaf-server/minecraft-patches/features/`, `sources/` |
+| `leaf-server/src/minecraft/resources` | Minecraft data files                                  | `leaf-server/minecraft-patches/resources/`            |
+| `paper-server`                        | CraftBukkit and Paper server code                     | `leaf-server/paper-patches/features/`, `files/`       |
+| `paper-api`                           | Bukkit and Paper API                                  | `leaf-api/paper-patches/features/`, `files/`          |
+
+Each source directory has its own Git history, and the root repository ignores them. So when you run Git commands for a source directory, go to that directory first. If you use IntelliJ IDEA, you can also [track them in the IDE](../build#track-the-source-directories).
+
+Leaf's own code is in `leaf-server/src/main/java` and `leaf-api/src/main/java`. It isn't part of the source directories above and doesn't use patches, so you can edit and commit it directly in the root repository. To keep patches small, put your logic there and only call it from the patched code.
+
+For config options, access transformers, and Minecraft resources, check [Config options, ATs, and other files](./config-and-at).
+
+The patches in `leaf-archived-patches/` are no longer used. They are only kept for reference.
+
+## Patch types
+
+A source directory can have two types of patches, feature patches and file patches. The Git tags `base` and `file` separate them:
+
+```
+base ──── file ──── 0001 ──── 0002 ──── … ──── HEAD
+ │          │         └── one commit per feature patch, in patch order
+ │          └── one commit holding all file patches
+ └── unmodified upstream source
+```
+
+- **Feature patches** (`features/`) can change multiple files. Each one is a commit after the `file` tag, and the commit subject is the patch name. They are numbered from `0001` in commit order when you rebuild.
+- **File patches** (`sources/`, `files/`, `resources/`) only change one file each. All of them are in a single commit, so they don't have their own message or author.
+
+There are also two **single-file patches**, `leaf-server/build.gradle.kts.patch` and `leaf-api/build.gradle.kts.patch`. Each of them changes one build script from Paper, and they don't have a source directory.
+
+## Gradle tasks
+
+To understand the task names, you can think of them like this:
+
+```
+<action><target>[Feature|File]Patches
+```
+
+For example, `rebuildPaperServerPatches` is `rebuild` + `PaperServer` + `Patches`. This is just a way to understand them easily. You can run `./gradlew tasks` to list the actual tasks, or check them in IntelliJ's Gradle panel.
+
+Choose the task group and the target based on what you want to change:
+
+| Changing                                       | Task group           | Target            | Example                         |
+| ---------------------------------------------- | -------------------- | ----------------- | ------------------------------- |
+| Minecraft code or resources                    | `minecraft patching` | `Minecraft`       | `rebuildMinecraftPatches`       |
+| Paper server code                              | `server patching`    | `PaperServer`     | `rebuildPaperServerPatches`     |
+| Paper API                                      | `patching`           | `PaperApi`        | `rebuildPaperApiPatches`        |
+| `build.gradle.kts`                             | `patching`           | `PaperSingleFile` | `rebuildPaperSingleFilePatches` |
+| All patches                                    | `patching`           |                   | `applyAllPatches`               |
+| A feature patch, through Leaf's rebase helpers | `patch editing`      |                   | `editMinecraftFeaturePatches`   |
+
+There are three types of `<action>`:
+
+- `apply` applies the patches to the source code.
+- `rebuild` applies your source code changes to the patches.
+- `fixup` adds your uncommitted changes to the file patch commit. The available tasks are `fixupMinecraftSourcePatches`, `fixupMinecraftResourcePatches`, `fixupPaperServerFilePatches`, and `fixupPaperApiFilePatches`.
+
+`Feature` and `File` are optional. Add one of them if you only want to apply or rebuild one type of patch, e.g., `rebuildMinecraftFeaturePatches`.
+
+Run the tasks from the root directory with `./gradlew <task>`, or from the Gradle panel in IntelliJ IDEA.
+
+<Callout title="Paper tasks" type="warn">
+  `applyPaperPatches` and `rebuildPaperPatches` are only for the Paper API and build scripts. They
+  don't include the Paper server.
+</Callout>
+
+Check [Build and run](../build#build-and-run) for the tasks to build and run Leaf.

@@ -1,0 +1,36 @@
+---
+title: Overview
+description: "How to build Leaf, work with patches, and open a pull request"
+---
+
+import { Callout } from "fumadocs-ui/components/callout"
+
+This section is for people who want to change Leaf itself or contribute to Leaf. It covers building Leaf from source, changing Paper and Minecraft code through patches, and opening a pull request.
+
+The guide is based on `ver/26.3`. If you work on an older branch, check [Version differences](./build#version-differences) first.
+
+## Where to start
+
+1. Read [Pull requests](./pull-requests) to know what we accept and which code rules to follow.
+2. [Build](./build) Leaf.
+3. Read [Concepts](./patches/concepts) and [Before you start](./patches/check).
+4. [Add](./patches/add) or [modify](./patches/modify) a patch.
+5. [Open a pull request](./pull-requests#opening-a-pull-request).
+
+You can come back to these pages when you need them:
+
+- [Conflicts and recovery](./patches/recovery)
+- [Config options, ATs, and other files](./patches/config-and-at)
+
+If you want to build something with Leaf instead of changing it, check [API usage guide](../dev/api), [Download API](../dev/download-api), or [Create a Leaf fork](../dev/create-leaf-fork).
+
+If you want to improve the docs or translations, check [CONTRIBUTING.md](https://github.com/Winds-Studio/Leaf-website/blob/main/CONTRIBUTING.md) in the Leaf-website repository.
+
+## AI coding agents
+
+<Callout title="Use a capable model" type="warn">
+  Use a mid-size or larger model, such as Claude Sonnet or Opus. In our tests, small models such as
+  Claude Haiku and GPT Luna often edited `.patch` files by hand or lost patches.
+</Callout>
+
+AI agents should follow `AGENTS.md` in the Leaf repository. To get the Markdown version of a page, append `.md` to its URL, e.g., `https://www.leafmc.one/en/docs/contributing/patches/modify.md`. You can find all pages in [`/en/llms.txt`](https://www.leafmc.one/en/llms.txt).

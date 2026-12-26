@@ -1,4 +1,5 @@
 import type { ConfigRoot } from "@/components/config/config-viewer"
+
 const config = {
   _version: {
     default: 1,

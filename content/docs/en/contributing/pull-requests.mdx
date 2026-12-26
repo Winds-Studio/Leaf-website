@@ -1,0 +1,105 @@
+---
+title: Pull requests
+description: "What we accept, code style, and how to open a pull request"
+---
+
+Please read this page before you start, so you know whether your change fits Leaf and which rules to follow.
+
+## What we accept
+
+Every patch affects all Leaf users, and we need to maintain it in every future Minecraft update. So keep your patch focused on one thing.
+
+Your change should keep vanilla and Paper behavior. If it's meant to change behavior, make it possible to turn it off in the config.
+
+If you change hot paths, threading, or memory layout, explain why the change is safe and how you measured it.
+
+If this is your first contribution, start with a small bug that's easy to reproduce, or a config option for an existing feature. Performance patches often require knowledge of Java internals and how the server works, so it's easier to try them once you know the codebase.
+
+## Understand your code
+
+**You must understand the code you submit.** If you can't explain what it does, why it's needed, and how it interacts with the rest of the server, we will close the PR.
+
+You can use AI to write code or the PR description, as long as you state it in the PR template. However, don't submit long and unedited AI output. Describe the problem, the change, and its risks in a few sentences. You don't need to list every file or repeat the diff.
+
+Maintainers may ask you questions when reviewing your PR. Answer them based on your own understanding, and don't just paste answers from AI.
+
+## Marking changes
+
+Mark every change you make to Minecraft or Paper code, so that we can find it when updating Leaf:
+
+```java
+entity.getWorld().dontBeStupid(); // Leaf - Fix stupid behavior
+
+// Leaf start - Use plugin-set spawn
+Location spawnLocation = ((CraftWorld) entity.getWorld()).getSpawnLocation();
+entity.teleport(spawnLocation);
+// Leaf end - Use plugin-set spawn
+```
+
+- Use the patch name, which is the commit subject, in the comment. You can add more details after `-` or `;`.
+- Keep the existing comments from Paper, Purpur, Gale, and other projects. Add yours after them on the same line.
+- You don't need to mark Javadoc changes, Leaf's own files, or files created by your patch.
+
+## Code style
+
+- Follow the style of the surrounding code. Long lines are fine if they are readable.
+- Avoid using `var`. It hides the type, which makes patches harder to read and update.
+- Don't reformat or reorder code that you didn't change, because it causes patch conflicts.
+- In files that your patch didn't create, use fully qualified names instead of adding imports. Imports often cause conflicts.
+
+  ```java
+  public final org.bukkit.Location newLocation; // Leaf - Add location
+  ```
+
+  If you use a type many times in the same file, you can import it and add a `// Leaf - <patch name>` comment.
+
+## Code comments
+
+Only add a comment when the code can't explain the reason itself, such as thread safety, behavior that differs from vanilla or Paper, or a workaround for a bug. Explain why, not what the code does:
+
+```java
+// A plugin may have removed the entity during the event above
+if (entity.isRemoved()) return;
+```
+
+- Keep comments short and in English, and update them when you change the code.
+- Don't leave commented-out code, guesses, or AI-generated explanations of each line.
+- Public API in `leaf-api` must have Javadoc. Use `/** */` instead of `///`.
+
+## Patch notes
+
+The body of your commit message becomes the patch notes at the top of the patch file. If your change isn't obvious, explain why you made it and what we need to know when updating the patch.
+
+If you ported the patch from another project, credit it in the patch notes:
+
+```
+Original project: https://github.com/<owner>/<project>
+Original license: <license>
+```
+
+To change the notes of an existing patch, [reword its commit](./patches/modify#other-changes).
+
+## Opening a pull request
+
+- Open the PR from a **personal fork**, not an organization. We often push small fixes or rebase the PR before merging, but GitHub [doesn't allow it](https://github.com/isaacs/github/issues/1681) on organization forks.
+- Select the branch of the Minecraft version you changed as the target branch.
+- Commit the rebuilt `.patch` files and the Leaf files you changed.
+- Briefly explain what you changed, why you changed it, and how you tested it. For performance changes, also explain how you measured them.
+- If a commit doesn't affect the build, e.g., documentation changes, add `[ci skip]` to its message.
+
+## Rebasing a PR
+
+If the target branch has been updated after you opened the PR, you may need to rebase it. Here, `upstream` is the remote of the official Leaf repository.
+
+1. Rebase your branch:
+
+   ```bash
+   git fetch upstream
+   git rebase upstream/<branch>
+   ```
+
+   If a `.patch` file has conflicts, use the upstream version. You can redo your change after applying the patches.
+
+2. Run `./gradlew applyAllPatches`, and [fix the patches that fail to apply](./patches/recovery#apply-fails).
+3. Make sure your new patches are still the last ones. If not, move them with `git rebase -i file`.
+4. Rebuild the patches you changed, commit them, and force-push your branch.

@@ -1,0 +1,90 @@
+---
+title: Config options, ATs, and other files
+description: "Leaf config options, access transformers, and Minecraft resources"
+---
+
+## Config options
+
+Leaf's config options are in config modules under `leaf-server/src/main/java/org/dreeam/leaf/config/modules/<category>/`. They are Leaf's own code, so you can commit them directly in the root repository.
+
+### Global config
+
+Options in `leaf-global.yml` use `ConfigModule` and static fields. Leaf loads these modules automatically. This example adds `misc.my-feature.enabled`:
+
+```java
+package org.dreeam.leaf.config.modules.misc;
+
+import org.dreeam.leaf.config.*;
+import org.dreeam.leaf.config.annotations.*;
+
+@ConfigClassInfo(category = ConfigCategory.MISC, name = "my-feature")
+public class MyFeature implements ConfigModule {
+
+    @ConfigInfo(name = "enabled", comments = {
+        "English comment shown in the config file.",
+        "中文注释。"
+    })
+    public static boolean enabled = false; // Default value
+}
+```
+
+In patched code, use the fully qualified name, so you don't need to add an import:
+
+```java
+if (org.dreeam.leaf.config.modules.misc.MyFeature.enabled) { // Leaf - My feature
+```
+
+### World config
+
+If an option can be different in each world, put it in `leaf-world-defaults.yml`. Create the module in the `world` package of the category, implement `WorldConfigModule` instead, and don't make the fields static. Then add the module to `LeafWorldConfig`:
+
+```java
+public MyFeature myFeature = new MyFeature();
+```
+
+In patched code, get it from the world:
+
+```java
+if (level.leafConfig().myFeature.enabled) { // Leaf - My feature
+```
+
+### Annotations
+
+- `@HotReloadUnsupported`: The option, or the whole module, can't be reloaded by `/leaf reload`.
+- `@Experimental`: The option is still being actively tested.
+- `@DoNotLoad`: The field isn't an option in the config file, e.g., a value calculated from other options in `onLoaded()`.
+
+### Documentation
+
+If you add or change an option, please also update the corresponding option in the [config docs](../../config/intro). They are in the [Leaf-website](https://github.com/Winds-Studio/Leaf-website) repository.
+
+## Access transformers
+
+Access transformers (ATs) can make Minecraft classes, fields, and methods public, or remove their `final` modifier. If you need to access a private member, use an AT instead of reflection.
+
+1. Add a line to `build-data/leaf.at`. Check the [NeoForge docs](https://docs.neoforged.net/docs/advanced/accesstransformers/) for the format.
+
+   ```
+   public net.minecraft.server.level.ServerChunkCache mainThread
+   public-f net.minecraft.world.entity.Entity someFinalField
+   public net.minecraft.world.level.Level someMethod(Lnet/minecraft/core/BlockPos;)Z
+   ```
+
+2. If you have unsaved changes in the Minecraft source directory, commit and rebuild them first. Then apply the patches again to make the AT work:
+
+   ```bash
+   ./gradlew applyMinecraftPatches
+   ```
+
+3. Commit `build-data/leaf.at` together with the patch that needs it.
+
+ATs only change Minecraft code, but you can also access the changed members from Paper server code.
+
+## Minecraft resources
+
+Minecraft resources only support file patches. Edit the files in `leaf-server/src/minecraft/resources`, then run:
+
+```bash
+./gradlew fixupMinecraftResourcePatches   # Includes all changes in this directory
+./gradlew rebuildMinecraftResourcePatches
+```

@@ -1,0 +1,88 @@
+---
+title: 概念
+description: "补丁、源码目录和 Gradle 任务"
+---
+
+import { Callout } from "fumadocs-ui/components/callout"
+
+Leaf 仓库中没有 Paper 或 Minecraft 的源码，只有 **补丁**，也就是描述 Leaf 对这些代码做了哪些修改的文件。
+
+要修改代码，需要经过以下步骤：
+
+1. 把补丁 **应用**（apply）到源码。你会得到包含 Leaf 改动的完整源码，它们位于四个 **源码目录** 中。
+2. 在源码目录中修改代码，并在那里提交你的改动。
+3. **重建**（rebuild）补丁。这会把你在源码中的改动应用到 `.patch` 文件，之后就可以把这些文件提交到 Leaf。
+
+不要手动编辑、重命名 `.patch` 文件，也不要调整它们的顺序。
+
+## 源码目录
+
+一共有四个源码目录，请选择包含你要修改的代码的那个：
+
+| 源码目录                              | 内容                                                  | 补丁目录                                              |
+| ------------------------------------- | ----------------------------------------------------- | ----------------------------------------------------- |
+| `leaf-server/src/minecraft/java`      | Minecraft 服务端代码（`net.minecraft`、`com.mojang`） | `leaf-server/minecraft-patches/features/`、`sources/` |
+| `leaf-server/src/minecraft/resources` | Minecraft 数据文件                                    | `leaf-server/minecraft-patches/resources/`            |
+| `paper-server`                        | CraftBukkit 和 Paper 服务端代码                       | `leaf-server/paper-patches/features/`、`files/`       |
+| `paper-api`                           | Bukkit 和 Paper API                                   | `leaf-api/paper-patches/features/`、`files/`          |
+
+每个源码目录都有自己的 Git 历史，并且会被根仓库忽略。所以，对某个源码目录执行 Git 命令时，要先进入这个目录。如果你使用 IntelliJ IDEA，也可以 [在 IDE 中跟踪它们](../build#跟踪源码目录)。
+
+Leaf 自己的代码位于 `leaf-server/src/main/java` 和 `leaf-api/src/main/java`，它们不属于上面的源码目录，也不使用补丁，可以直接在根仓库中修改和提交。为了让补丁尽可能小，请把逻辑放在这里，只在补丁代码中调用它。
+
+关于配置项、访问转换器和 Minecraft 资源，请参阅 [配置项、AT 与其他文件](./config-and-at)。
+
+`leaf-archived-patches/` 中的补丁已不再使用，仅供参考。
+
+## 补丁类型
+
+一个源码目录可以有两种补丁：feature patch 和 file patch，由 Git tag `base` 和 `file` 分隔：
+
+```
+base ──── file ──── 0001 ──── 0002 ──── … ──── HEAD
+ │          │         └── 每个 feature patch 一个 commit，按补丁顺序排列
+ │          └── 包含所有 file patch 的一个 commit
+ └── 未修改的上游源码
+```
+
+- **Feature patch**（`features/`）可以修改多个文件。每个补丁是 `file` tag 之后的一个 commit，commit 标题就是补丁名。重建时会按 commit 顺序从 `0001` 开始编号。
+- **File patch**（`sources/`、`files/`、`resources/`）每个只修改一个文件。它们都在同一个 commit 中，所以没有各自的说明和作者。
+
+另外还有两个 **single-file patch**：`leaf-server/build.gradle.kts.patch` 和 `leaf-api/build.gradle.kts.patch`。它们各自修改一个 Paper 的构建脚本，没有对应的源码目录。
+
+## Gradle 任务
+
+你可以这样理解任务名：
+
+```
+<action><target>[Feature|File]Patches
+```
+
+例如，`rebuildPaperServerPatches` 就是 `rebuild` + `PaperServer` + `Patches`。这只是一种方便理解的方式，你可以运行 `./gradlew tasks` 列出实际的任务，或在 IntelliJ 的 Gradle 面板中查看。
+
+根据你要修改的内容，选择任务组和 target：
+
+| 要修改的内容                                  | 任务组               | Target            | 示例                            |
+| --------------------------------------------- | -------------------- | ----------------- | ------------------------------- |
+| Minecraft 代码或资源                          | `minecraft patching` | `Minecraft`       | `rebuildMinecraftPatches`       |
+| Paper 服务端代码                              | `server patching`    | `PaperServer`     | `rebuildPaperServerPatches`     |
+| Paper API                                     | `patching`           | `PaperApi`        | `rebuildPaperApiPatches`        |
+| `build.gradle.kts`                            | `patching`           | `PaperSingleFile` | `rebuildPaperSingleFilePatches` |
+| 所有补丁                                      | `patching`           |                   | `applyAllPatches`               |
+| Feature patch（通过 Leaf 的 rebase 辅助任务） | `patch editing`      |                   | `editMinecraftFeaturePatches`   |
+
+`<action>` 有三种：
+
+- `apply`：把补丁应用到源码。
+- `rebuild`：把你在源码中的改动应用到补丁。
+- `fixup`：把未提交的改动加入 file patch 的 commit。可用的任务有 `fixupMinecraftSourcePatches`、`fixupMinecraftResourcePatches`、`fixupPaperServerFilePatches` 和 `fixupPaperApiFilePatches`。
+
+`Feature` 和 `File` 是可选的。如果你只想应用或重建其中一种补丁，就加上它，例如 `rebuildMinecraftFeaturePatches`。
+
+在根目录用 `./gradlew <任务>` 运行任务，或在 IntelliJ IDEA 的 Gradle 面板中运行。
+
+<Callout title="Paper 任务" type="warn">
+  `applyPaperPatches` 和 `rebuildPaperPatches` 只包含 Paper API 和构建脚本，不包含 Paper 服务端。
+</Callout>
+
+构建和运行 Leaf 的任务请参阅 [构建与运行](../build#构建与运行)。

@@ -1,0 +1,59 @@
+---
+title: Before you start
+description: "When to apply patches, and how to check your source directories"
+---
+
+import { Callout } from "fumadocs-ui/components/callout"
+
+Before you change a patch, make sure the latest patches are applied, and there are no unfinished changes in the source directory. Otherwise, applying may discard your changes, and rebuilding may delete patches.
+
+## What you lose when applying
+
+Applying resets the source directory to the patch files. You will lose:
+
+- Uncommitted changes
+- Commits that you haven't rebuilt into patches
+- A rebase or `git am` in progress
+
+`applyAllPatches` applies all patches, so this affects all four source directories.
+
+<Callout title="Don't apply just to be safe" type="warn">
+  If the latest patches are already applied, just work in the source directory.
+</Callout>
+
+## When to apply
+
+| Situation                                                   | What to do                                                   |
+| ----------------------------------------------------------- | ------------------------------------------------------------ |
+| You just cloned Leaf                                        | Run `./gradlew applyAllPatches`                              |
+| One source directory is missing                             | Apply only that one, e.g., `./gradlew applyMinecraftPatches` |
+| Patch files changed after you pulled or switched the branch | [Check the source directory](#check), then apply             |
+| You want to discard your changes in the source directory    | Apply                                                        |
+| The latest patches are already applied, or you just rebuilt | **Don't** apply                                              |
+
+## Check
+
+Run `git status` in the source directory you want to change:
+
+```bash
+cd leaf-server/src/minecraft/java   # or paper-server, paper-api
+git status
+```
+
+If it shows `nothing to commit, working tree clean`, and there is no rebase or `git am` in progress, you can start.
+
+However, `git status` doesn't know whether the patch files have changed. If you pulled, switched the branch, or copied patch files after the last apply, apply the patches again before you start.
+
+## If you have unfinished changes
+
+You may still have changes from your previous work in the source directory. Handle them before you start:
+
+- **You have uncommitted changes.** Commit and [rebuild](./modify#rebuild-and-check) to keep them, or apply to discard them.
+- **A rebase or `git am` is in progress.** Finish or abort it first. Check [Conflicts and recovery](./recovery) for more detail.
+- **You have commits that you haven't rebuilt, and the patch files have also changed.** Don't rebuild, because it will delete the new patches. Back up your commits and apply, then add the ones you need back with `git am --3way <file>`.
+
+To back up the commits in a source directory, run:
+
+```bash
+git format-patch file..HEAD -o /tmp/leaf-applied-backup
+```

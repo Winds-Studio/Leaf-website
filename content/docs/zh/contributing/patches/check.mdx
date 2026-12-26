@@ -1,0 +1,59 @@
+---
+title: 开始之前
+description: "什么时候需要应用补丁，以及如何检查源码目录"
+---
+
+import { Callout } from "fumadocs-ui/components/callout"
+
+修改补丁前，请确认已应用最新的补丁，并且源码目录中没有未完成的改动。否则，应用补丁可能会丢弃你的改动，重建补丁则可能会删除补丁。
+
+## 应用补丁会丢失什么
+
+应用补丁会把源码目录重置为补丁文件的内容。你会丢失：
+
+- 未提交的改动
+- 尚未重建到补丁中的 commit
+- 进行中的 rebase 或 `git am`
+
+`applyAllPatches` 会应用所有补丁，所以四个源码目录都会受影响。
+
+<Callout title="不要为了保险而重新应用" type="warn">
+  如果已应用最新的补丁，直接在源码目录中修改即可。
+</Callout>
+
+## 什么时候需要应用补丁
+
+| 情况                              | 操作                                                 |
+| --------------------------------- | ---------------------------------------------------- |
+| 刚克隆 Leaf                       | 运行 `./gradlew applyAllPatches`                     |
+| 缺少某个源码目录                  | 只应用这一个，例如 `./gradlew applyMinecraftPatches` |
+| pull 或切换分支后，补丁文件有变化 | 先 [检查源码目录](#检查)，再应用                     |
+| 想丢弃源码目录中的改动            | 应用                                                 |
+| 已应用最新的补丁，或刚刚重建过    | **不要** 应用                                        |
+
+## 检查
+
+在你要修改的源码目录中运行 `git status`：
+
+```bash
+cd leaf-server/src/minecraft/java   # 或 paper-server、paper-api
+git status
+```
+
+如果显示 `nothing to commit, working tree clean`，并且没有进行中的 rebase 或 `git am`，就可以开始了。
+
+不过，`git status` 并不知道补丁文件是否有变化。如果你在上次应用之后 pull 过、切换过分支，或复制过补丁文件，请在开始前重新应用补丁。
+
+## 如果有未完成的改动
+
+源码目录中可能还留有你之前的改动，请在开始前处理好：
+
+- **有未提交的改动。** 要保留就提交并 [重建](./modify#重建与检查)，要丢弃就应用补丁。
+- **有进行中的 rebase 或 `git am`。** 先完成或中止它，详见 [冲突与恢复](./recovery)。
+- **有尚未重建的 commit，同时补丁文件也有变化。** 不要重建，否则会删除新的补丁。先备份你的 commit 再应用补丁，然后用 `git am --3way <文件>` 把需要的 commit 加回来。
+
+要备份源码目录中的 commit，请运行：
+
+```bash
+git format-patch file..HEAD -o /tmp/leaf-applied-backup
+```

@@ -1,0 +1,107 @@
+---
+title: 构建
+description: "从源码构建 Leaf 并运行测试服务器"
+---
+
+import { Callout } from "fumadocs-ui/components/callout"
+
+## 环境要求
+
+- Git，并配置好 `user.name` 和 `user.email`
+- JDK 25（`ver/1.21.11` 为 JDK 21）
+- IDE，推荐使用 [IntelliJ IDEA](https://www.jetbrains.com/idea/)
+- 数 GB 的可用磁盘空间
+
+如果你使用 Windows，推荐使用 [WSL 2](https://learn.microsoft.com/windows/wsl/install)，在其中应用补丁会快很多。请把 Leaf 克隆到 WSL 内部，例如 `~/Leaf`，不要放在 `/mnt/c` 下。
+
+### Windows 长路径
+
+如果你使用 Windows 且不使用 WSL，请在构建前启用长路径。部分文件的路径可能超过 Windows 的 260 个字符限制，导致应用补丁时报错 [`Command finished with 128 exit code`](https://github.com/PaperMC/paperweight/issues/50)。
+
+1. 在 Git 中启用长路径：
+
+   ```bash
+   git config --global core.longpaths true
+   ```
+
+2. 在 [Windows 中启用长路径](https://learn.microsoft.com/windows/win32/fileio/maximum-file-path-limitation)。以管理员身份在 PowerShell 中运行以下命令，然后重启 Windows：
+
+   ```powershell
+   New-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Control\FileSystem" -Name "LongPathsEnabled" -Value 1 -PropertyType DWORD -Force
+   ```
+
+## 准备源码
+
+克隆仓库并应用所有补丁：
+
+```bash
+git clone https://github.com/Winds-Studio/Leaf.git
+cd Leaf
+./gradlew applyAllPatches
+```
+
+不要下载源码 ZIP 文件，因为只有在 Git 仓库中才能构建。
+
+默认分支对应最新的 Minecraft 版本，其他版本在 `ver/<版本>` 分支。
+
+如果应用补丁失败，请参阅 [冲突与恢复](./patches/recovery#应用补丁失败)。
+
+<Callout type="warn">
+  如果你之前已经应用过补丁，请先阅读
+  [开始之前](./patches/check)。再次应用会丢弃尚未重建到补丁中的改动。
+</Callout>
+
+## 设置 IntelliJ IDEA
+
+以 Gradle 项目打开根目录。应用补丁后重新加载 Gradle 项目，IDEA 才能索引源码。
+
+### 跟踪源码目录
+
+[源码目录](./patches/concepts#源码目录) 有各自的 Git 历史，并且会被根仓库忽略。把它们添加到 IDEA 后，不用离开 IDE 就能查看和提交改动，以及查看某一行是由哪个补丁修改的。
+
+1. 先应用补丁，这样这些目录才会存在。
+2. 打开 **Settings** > **Version Control** > **Directory Mappings**。
+3. 添加以下目录，并确认 VCS 为 **Git**：
+   - `leaf-server/src/minecraft/java`
+   - `leaf-server/src/minecraft/resources`
+   - `paper-server`
+   - `paper-api`
+
+   IDEA 可能已经把它们列在 **Unregistered roots** 下，此时选中它们并点击 **+** 即可。否则，点击 **+** 手动选择每个目录。
+
+4. 保留根目录的映射，然后点击 **OK**。
+
+<Callout title="提交前请确认仓库" type="warn">
+  **Commit** 窗口现在会同时显示所有仓库的改动，请只选择你要提交的那个仓库的文件。
+</Callout>
+
+## 构建与运行
+
+```bash
+./gradlew createLeafclipJar   # 生成 leaf-server/build/libs/leaf-leafclip-<版本>.jar
+./gradlew runDevServer        # 用编译好的类启动测试服务器，位于 run/
+./gradlew runLeafclip         # 用 JAR 启动测试服务器
+```
+
+## 在插件中测试 API 改动
+
+要在插件中测试你的 API 改动，先把 Leaf 发布到本地 Maven 仓库：
+
+```bash
+./gradlew publishToMavenLocal
+```
+
+然后在你的插件中，把 `mavenLocal()` 添加为第一个仓库，并使用 `cn.dreeam.leaf:leaf-api:<mcVersion>.local-SNAPSHOT` 作为依赖，例如版本号为 `26.3.local-SNAPSHOT`。
+
+测试完成后记得移除 `mavenLocal()`，原因见 [Gradle 文档](https://docs.gradle.org/current/userguide/declaring_repositories.html#sec:case-for-maven-local)。
+
+## 版本差异
+
+应用、重建和 fixup 补丁的任务在所有分支上都相同。其他差异如下：
+
+|                                                   | `ver/26.2` 及以上   | `ver/1.21.11`              |
+| ------------------------------------------------- | ------------------- | -------------------------- |
+| JDK                                               | 25                  | 21                         |
+| 构建服务端 JAR                                    | `createLeafclipJar` | `createMojmapPaperclipJar` |
+| 运行服务端 JAR                                    | `runLeafclip`       | `runPaperclip`             |
+| [补丁编辑任务](./patches/modify#使用-gradle-任务) | 有                  | 无                         |

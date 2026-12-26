@@ -1,0 +1,26 @@
+---
+title: "Set up global EULA file"
+description: "Accept the EULA once for all your servers"
+---
+
+import { Callout } from "fumadocs-ui/components/callout"
+
+Leaf checks a global `eula.txt` in the user home directory. If you accept the [Minecraft EULA](https://aka.ms/MinecraftEULA) there, all Leaf servers started by that user no longer need to configure their own EULA file.
+
+## Set up
+
+Create `eula.txt` in your home directory with the content:
+
+```properties title="~/eula.txt"
+eula=true
+```
+
+<Callout title="To find your home directory">
+    - Linux: Run `cd ~/` in your terminal.
+    - Windows: Go to `%USERPROFILE%` in your File Explorer.
+
+</Callout>
+
+## Docker and other containers
+
+For servers running in Docker or other containers, instead of using this feature, it's more recommended to add [`-Dcom.mojang.eula.agree=true`](https://docs.papermc.io/paper/reference/system-properties/#commojangeulaagree) to the startup command to skip checking or creating the `eula.txt` file.

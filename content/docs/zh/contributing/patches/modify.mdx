@@ -1,0 +1,117 @@
+---
+title: 修改补丁
+description: "如何修改已有的 feature patch、file patch 或 single-file patch"
+---
+
+import { Callout } from "fumadocs-ui/components/callout"
+
+不同 [类型的补丁](./concepts#补丁类型) 有不同的步骤：
+
+| 补丁                                                                | 步骤                         |
+| ------------------------------------------------------------------- | ---------------------------- |
+| [Feature patch](#feature-patch)（`features/`）                      | rebase、修改、continue、重建 |
+| [File patch](#file-patch)（`sources/`、`resources/`、`files/`）     | 修改、fixup、重建            |
+| [Single-file patch](#single-file-patch)（`build.gradle.kts.patch`） | 修改、重建                   |
+
+对于 feature patch 和 file patch，开始前请确认已应用最新的补丁，并且源码目录中没有未完成的改动，详见 [开始之前](./check)。
+
+## Feature patch
+
+1. 进入源码目录，开始 rebase：
+
+   ```bash
+   cd leaf-server/src/minecraft/java   # 或 paper-server、paper-api
+   git rebase -i file
+   ```
+
+2. Git 会打开补丁列表。找到你要修改的补丁，把 `pick` 改为 `edit`，然后保存并关闭列表。Git 会停在这个补丁，它之后的补丁此时还没有应用。
+3. 修改代码，然后继续 rebase：
+
+   ```bash
+   git add .
+   git rebase --continue
+   ```
+
+   Git 会把你的改动加入这个补丁，并打开编辑器让你确认 commit message，保存并关闭即可保留原来的内容。之后 Git 会应用它后面的补丁。
+
+   如果后面的补丁有冲突，请参阅 [Rebase 冲突](./recovery#rebase-冲突)。
+
+4. rebase 完成后，回到 Leaf 的 **根目录**，重建补丁：
+
+   ```bash
+   ./gradlew rebuildMinecraftPatches   # 或 rebuildPaperServerPatches、rebuildPaperApiPatches
+   ```
+
+5. [检查结果](#重建与检查)。
+
+### 其他方法
+
+你也可以用下面任意一种方法代替上面的第 1 到 3 步，然后以同样的方式重建补丁。结果是一样的，选择你喜欢的即可。
+
+#### 使用 Gradle 任务
+
+Leaf 提供了 `patch editing` 任务，可以直接在根目录进行 rebase：
+
+```bash
+./gradlew editMinecraftFeaturePatches     # 或 editPaperFeaturePatches、editApiFeaturePatches
+# 修改代码，然后：
+./gradlew commitMinecraftFeatureChanges   # 或 commitPaperFeatureChanges、commitApiFeatureChanges
+./gradlew continueRebasing
+```
+
+- `edit*` 任务会打开你在 Git 中设置的编辑器。如果在 IDE 中运行，请使用 Git 能等待其关闭的编辑器，例如 `code --wait`。
+- `commit*` 任务会提交源码目录中的 **所有** 改动。
+- 如果同时在 rebase 多个源码目录，请给 `continueRebasing` 加上 `-PpatchTarget=minecraft`、`-PpatchTarget=paper` 或 `-PpatchTarget=api`。
+
+#### 使用 fixup commit
+
+如果你想在应用了所有补丁的状态下修改代码，或不想使用交互式编辑器，可以先修改代码，再把改动合并到补丁中：
+
+```bash
+git log --oneline file..HEAD   # 根据补丁名找到对应的 commit
+git add .
+git commit --fixup <hash>
+git -c sequence.editor=: rebase -i --autosquash file
+```
+
+如果要修改多个补丁，可以为每个补丁创建一个 fixup commit，最后只 rebase 一次。
+
+### 其他改动
+
+以下改动也可以用 `git rebase -i file` 完成，rebase 后需要重建补丁。
+
+- **修改补丁名或补丁说明**：把 `pick` 改为 `reword`。
+- **删除补丁**：把 `pick` 改为 `drop`。
+- **移动补丁**：移动它所在的行，中间的补丁会重新编号。
+- **合并两个补丁**：把它们放在相邻的位置，并把第二个的 `pick` 改为 `squash` 或 `fixup`。
+
+## File patch
+
+直接在源码目录中修改代码，不需要 rebase 或提交。然后在根目录运行：
+
+```bash
+./gradlew fixupMinecraftSourcePatches   # 或 fixupMinecraftResourcePatches、fixupPaperServerFilePatches、fixupPaperApiFilePatches
+./gradlew rebuildMinecraftPatches       # 或 rebuildPaperServerPatches、rebuildPaperApiPatches
+```
+
+<Callout type="warn">
+  fixup 任务会包含源码目录中的 **所有** 改动，包括未跟踪的文件。请先提交或 stash 无关的改动。
+</Callout>
+
+## Single-file patch
+
+`leaf-server/build.gradle.kts` 和 `leaf-api/build.gradle.kts` 由 Paper 的构建脚本和旁边的 `build.gradle.kts.patch` 文件生成。直接修改生成的文件，然后重建：
+
+```bash
+./gradlew rebuildPaperSingleFilePatches
+```
+
+重建之前不要应用补丁，否则构建脚本会重新生成，你的改动会丢失。
+
+## 重建与检查
+
+只重建你修改过的源码目录对应的补丁。`rebuildAllServerPatches` 会同时重建 Minecraft 和 Paper 服务端的补丁，可能会把另一个源码目录中未完成的 commit 也包含进去。
+
+重建后，在 IntelliJ IDEA、GitHub Desktop 或任何你喜欢的 Git 工具中检查根仓库的改动，也可以运行 `git diff HEAD`。
+
+你应该只看到自己修改过的补丁。如果有其他补丁被新增、删除或重命名，说明你开始之前没有应用最新的补丁，请参阅 [重建时删除或改动了其他补丁](./recovery#重建时删除或改动了其他补丁)。

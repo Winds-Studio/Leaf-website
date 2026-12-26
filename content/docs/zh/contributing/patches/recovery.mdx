@@ -1,0 +1,104 @@
+---
+title: 冲突与恢复
+description: "如何修复应用失败的补丁、rebase 冲突和丢失的补丁"
+---
+
+import { Callout } from "fumadocs-ui/components/callout"
+
+## 应用补丁失败
+
+如果某个 feature patch 无法应用，任务会报错 `Failed to apply patches`，源码目录会停在 `git am` 的过程中。失败的补丁之前的所有补丁都已经应用。
+
+修复步骤：
+
+1. 进入源码目录，例如 `leaf-server/src/minecraft/java`，运行 `git status`。
+2. 根据报错修复失败的补丁：
+   - 如果看到 `CONFLICT`，说明 Git 已经在文件中添加了冲突标记，请参阅 [解决冲突](#解决冲突)。
+   - 如果没有冲突的文件，例如报错为 `Repository lacks necessary blobs to fall back on 3-way merge`，说明这个补丁完全没有应用，请参阅 [使用 `--reject` 应用补丁](#使用---reject-应用补丁)。
+3. 添加你的改动并继续。如果又有补丁失败，回到第 2 步。
+
+   ```bash
+   git add .
+   git am --continue
+   ```
+
+4. 所有补丁都应用后，回到 Leaf 的 **根目录**，重建补丁，例如 `./gradlew rebuildMinecraftPatches`。
+
+<Callout title="不要过早重建" type="warn">
+  在 `git am` 完成之前，或运行 `git am --abort` 之后，都不要重建补丁。中止会移除源码目录中的所有
+  feature patch，此时重建会删除它们的补丁文件。
+</Callout>
+
+### 解决冲突
+
+你可以直接编辑文件，或使用合并工具，例如 IntelliJ IDEA 自带的工具。
+
+`HEAD` 一侧是当前的代码，另一侧是补丁中的代码。大多数情况下，应该保留当前的代码，并在它的基础上重新做一遍补丁的改动。
+
+推荐启用以下 Git 设置，它们能让冲突更容易解决：
+
+```bash
+git config --global merge.conflictStyle zdiff3   # 在冲突中同时显示原始代码
+git config --global rerere.enabled true          # 再次遇到相同的冲突时，复用你之前的解决结果
+```
+
+### 使用 `--reject` 应用补丁
+
+运行以下命令，应用补丁中仍然匹配的部分：
+
+```bash
+git am --show-current-patch=diff | git apply --reject --ignore-whitespace
+```
+
+Git 会把其余部分保存到源文件旁边的 `.rej` 文件中。手动完成这些改动，然后删除 `.rej` 文件，否则 `git add .` 会把它们加入补丁。
+
+如果你有另一个已经应用了这个补丁的 Leaf 目录，还有更简单的方法。从它的源码目录中 fetch 缺少的文件，然后重试，就能得到普通的冲突标记：
+
+```bash
+git fetch /path/to/other/Leaf/leaf-server/src/minecraft/java HEAD
+git am --retry
+```
+
+## Rebase 冲突
+
+修改补丁时，后面的补丁可能也修改了相同的行。此时 rebase 会停下，Git 会在文件中添加冲突标记。运行 `fixup` 任务时也可能出现这种情况。
+
+1. [解决冲突](#解决冲突)。
+2. 运行 `git add .`，然后运行 `git rebase --continue`。如果 rebase 再次停下，重复以上步骤。
+3. rebase 完成后，重建补丁。
+
+如果想放弃，运行 `git rebase --abort` 回到 rebase 之前的状态。
+
+## 重建时删除或改动了其他补丁
+
+重建会根据源码目录中的 commit 重新生成所有补丁文件。如果某个补丁文件没有对应的 commit，它就会被删除。
+
+你可以在根仓库中恢复这个补丁文件：
+
+```bash
+git restore --staged --worktree -- leaf-server/minecraft-patches/features/0315-Some-patch.patch
+```
+
+然后 [处理未完成的改动](./check#如果有未完成的改动)，应用最新的补丁，再重新做你的改动。
+
+## 手动编辑了 `.patch` 文件
+
+用 `git restore -- <文件>` 恢复该文件，然后改为在源码目录中修改。
+
+如果需要保留编辑过的补丁，例如从其他分支复制过来的补丁，请先应用补丁，确认它能正常工作，然后重建一次以整理它的格式。
+
+## 应用补丁后改动丢失
+
+你也许还能在源码目录中用 `git reflog` 找到之前的 commit，但并不保证。最好在应用补丁前 [备份你的 commit](./check#如果有未完成的改动)。
+
+## 重新开始
+
+如果没有需要保留的内容，可以重新应用所有补丁：
+
+```bash
+./gradlew applyAllPatches
+```
+
+如果仍然失败，并且报错与补丁无关，例如在切换到其他 Minecraft 版本之后，请先运行 `./gradlew cleanCache`，然后重试。
+
+如果还是无法解决，欢迎加入 [Leaf 社区 QQ 群](../../getting-started#contact) 提问。

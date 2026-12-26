@@ -2,13 +2,16 @@ import type { ConfigRoot } from "@/components/config/config-viewer"
 
 const config = {
   "config-version": {
-    default: "3.0",
+    default: "3.1",
     noDesc: true,
   },
   async: {
-    "async-chunk-send": {
+    "async-entity-tracker": {
       enabled: {
         default: false,
+      },
+      threads: {
+        default: 0,
       },
     },
     "async-mob-spawning": {
@@ -24,13 +27,13 @@ const config = {
         default: 0,
       },
       keepalive: {
-        default: 60,
+        default: 0,
       },
       "queue-size": {
         default: 0,
       },
       "reject-policy": {
-        default: "CALLER_RUNS",
+        default: "default",
       },
     },
     "async-playerdata-save": {
@@ -42,14 +45,6 @@ const config = {
         // <p class="custom-block-title custom-block-title-default">Experimental</p>
         // Experimental feature, may cause data loss or data inconsistency in some circumstances!
         // </div>`
-      },
-    },
-    "async-entity-tracker": {
-      enabled: {
-        default: false,
-      },
-      threads: {
-        default: 0,
       },
     },
     "parallel-world-ticking": {
@@ -71,23 +66,24 @@ const config = {
     },
   },
   performance: {
+    "cache-biome": {
+      enabled: {
+        default: false,
+      },
+      "mob-spawning": {
+        default: false,
+      },
+      advancements: {
+        default: false,
+      },
+    },
     "check-survival-before-growth": {
       "cactus-check-survival": {
         default: false,
       },
     },
-    "despawn-time": {
-      "proactive-weak-loading-despawn": {
-        default: false,
-      },
-    },
-    "dont-save-entity": {
-      "dont-save-primed-tnt": {
-        default: false,
-      },
-      "dont-save-falling-block": {
-        default: false,
-      },
+    "create-snapshot-on-retrieving-blockstate": {
+      default: true,
     },
     dab: {
       enabled: {
@@ -114,6 +110,24 @@ const config = {
   - goat`,
       },
     },
+    datapack: {
+      "skip-inactive-entity-for-execute-command": {
+        default: false,
+      },
+    },
+    "despawn-time": {
+      "proactive-weak-loading-despawn": {
+        default: false,
+      },
+    },
+    "dont-save-entity": {
+      "dont-save-primed-tnt": {
+        default: false,
+      },
+      "dont-save-falling-block": {
+        default: false,
+      },
+    },
     "enable-cached-minecraft-to-bukkit-entitytype-convert": {
       default: true,
     },
@@ -136,14 +150,6 @@ const config = {
         },
       },
     },
-    "fast-biome-manager-seed-obfuscation": {
-      enabled: {
-        default: false,
-      },
-      "seed-obfuscation-key": {
-        default: 513_317,
-      },
-    },
     "faster-random-generator": {
       enabled: {
         default: false,
@@ -161,38 +167,16 @@ const config = {
     "faster-structure-gen-future-sequencing": {
       default: true,
     },
-    "reuse-random-ticking-blockpos": {
+    "only-tick-items-in-hand": {
       default: false,
-    },
-    "cache-biome": {
-      enabled: {
-        default: false,
-      },
-      "mob-spawning": {
-        default: false,
-      },
-      advancements: {
-        default: false,
-      },
     },
     "optimize-block-entities": {
       default: true,
     },
-    "optimize-mob-despawn": {
+    "optimize-entity-activation": {
       default: false,
     },
-    // TODO: Add back when Leaf#528 merged
-    // "optimize-entity-activation": {
-    //     default: false,
-    //     desc: `Whether to use a more efficient data structure for entity activation logic.<br>
-    //         <br>
-    //         __⚡Recommended value: \`true\`__<br>
-    //         <div class="warning custom-block">
-    //         <p class="custom-block-title custom-block-title-default">Experimental</p>
-    //         Experimental feature, actively testing, please report any bugs you encounter.
-    //         </div>`
-    // },
-    "only-tick-items-in-hand": {
+    "optimize-mob-despawn": {
       default: false,
     },
     "optimize-mob-spawning": {
@@ -226,13 +210,16 @@ const config = {
         default: false,
       },
     },
-    "skip-ai-for-non-aware-mob": {
-      default: true,
-    },
-    datapack: {
-      "skip-inactive-entity-for-execute-command": {
-        default: false,
+    "reduced-intervals": {
+      "increase-time-statistics": {
+        default: 1,
       },
+      "update-entity-line-of-sight": {
+        default: 4,
+      },
+    },
+    "reuse-random-ticking-blockpos": {
+      default: false,
     },
     "skip-map-item-data-updates-if-map-does-not-have-craftmaprenderer": {
       default: true,
@@ -249,7 +236,7 @@ const config = {
           default: 8,
         },
         "spawn-chance": {
-          default: "25.0",
+          default: 25,
         },
       },
       creature: {
@@ -257,7 +244,7 @@ const config = {
           default: 8,
         },
         "spawn-chance": {
-          default: "25.0",
+          default: 25,
         },
       },
       ambient: {
@@ -265,7 +252,7 @@ const config = {
           default: 8,
         },
         "spawn-chance": {
-          default: "25.0",
+          default: 25,
         },
       },
       axolotls: {
@@ -273,7 +260,7 @@ const config = {
           default: 8,
         },
         "spawn-chance": {
-          default: "25.0",
+          default: 25,
         },
       },
       underground_water_creature: {
@@ -281,7 +268,7 @@ const config = {
           default: 8,
         },
         "spawn-chance": {
-          default: "25.0",
+          default: 25,
         },
       },
       water_creature: {
@@ -289,7 +276,7 @@ const config = {
           default: 8,
         },
         "spawn-chance": {
-          default: "25.0",
+          default: 25,
         },
       },
       water_ambient: {
@@ -297,12 +284,9 @@ const config = {
           default: 8,
         },
         "spawn-chance": {
-          default: "25.0",
+          default: 25,
         },
       },
-    },
-    "create-snapshot-on-retrieving-blockstate": {
-      default: true,
     },
     "use-virtual-thread": {
       "bukkit-async-scheduler": {
@@ -317,16 +301,21 @@ const config = {
       "download-pool": {
         default: false,
       },
-      "auth-pool": {
-        default: true,
-      },
-      "paper-configuration-pool": {
-        default: true,
-      },
     },
   },
   fixes: {
+    "prevent-moving-into-weak-loaded-chunks": {
+      enabled: {
+        default: false,
+      },
+      projectiles: {
+        default: false,
+      },
+    },
     "vanilla-bug-fix": {
+      "mc-152094": {
+        default: false,
+      },
       "mc-270656": {
         default: false,
       },
@@ -334,18 +323,7 @@ const config = {
         default: false,
       },
       "mc-301114-max-entries": {
-        default: 10_240,
-      },
-      "mc-152094": {
-        default: false,
-      },
-    },
-    "prevent-moving-into-weak-loaded-chunks": {
-      enabled: {
-        default: false,
-      },
-      projectiles: {
-        default: false,
+        default: 10240,
       },
     },
   },
@@ -355,21 +333,13 @@ const config = {
         default: false,
       },
     },
-    "inventory-overflow-event": {
-      enabled: {
-        default: false,
-      },
-      "listener-class": {
-        default: "com.example.package.PlayerInventoryOverflowEvent",
-      },
-    },
-    player: {
-      "max-use-item-distance": {
-        default: 1.000_000_1,
-      },
-    },
     "allow-tripwire-dupe": {
       default: false,
+    },
+    "book-writing": {
+      enabled: {
+        default: true,
+      },
     },
     "death-item-drop-knockback": {
       "drop-around": {
@@ -412,6 +382,14 @@ const config = {
     //             </div>`
     //     }
     // },
+    "inventory-overflow-event": {
+      enabled: {
+        default: false,
+      },
+      "listener-class": {
+        default: "com.example.package.PlayerInventoryOverflowEvent",
+      },
+    },
     knockback: {
       "snowball-knockback-players": {
         default: false,
@@ -422,15 +400,23 @@ const config = {
       "can-player-knockback-zombie": {
         default: true,
       },
-      "flush-location-while-knockback-player": {
-        default: false,
-      },
       "old-blast-protection-explosion-knockback": {
         default: false,
       },
+      "use-legacy-tracker-ticking": {
+        default: false,
+      },
+    },
+    "locator-bar-max-distance": {
+      default: 0,
     },
     "only-player-pushable": {
       default: false,
+    },
+    player: {
+      "max-use-item-distance": {
+        default: 1.0000001,
+      },
     },
     "spawner-settings": {
       enabled: {
@@ -477,8 +463,16 @@ const config = {
     "chat-message-signature": {
       default: true,
     },
-    OptimizeNonFlushPacketSending: {
+    keepalive: {
+      "send-multiple": {
+        default: false,
+      },
+    },
+    "optimize-non-flush-packet-sending": {
       default: false,
+    },
+    "premium-account-slow-login-timeout": {
+      default: -1,
     },
     "protocol-support": {
       "strict-mode": {
@@ -503,7 +497,7 @@ const config = {
         default: false,
       },
       "xaero-map-server-id": {
-        default: 513_317,
+        default: 1024180136,
       },
       "syncmatica-protocol": {
         default: false,
@@ -512,7 +506,7 @@ const config = {
         default: false,
       },
       "syncmatica-quota-limit": {
-        default: 40_000_000,
+        default: 40000000,
       },
       "do-a-barrel-roll-protocol": {
         default: false,
@@ -527,11 +521,17 @@ const config = {
         default: false,
       },
       "do-a-barrel-roll-installed-timeout": {
-        default: 0,
+        default: 40,
       },
+    },
+    "verify-chat-order": {
+      default: true,
     },
   },
   misc: {
+    "allow-non-ascii-unquoted-string": {
+      default: false,
+    },
     "connection-message": {
       join: {
         enabled: {
@@ -555,8 +555,82 @@ const config = {
         default: "[]",
       },
     },
+    gui: {
+      theme: {
+        default: "system",
+      },
+    },
     "including-5s-in-get-tps": {
       default: true,
+    },
+    "last-tick-time-in-tps-command": {
+      enabled: {
+        default: false,
+      },
+      "add-oversleep": {
+        default: false,
+      },
+    },
+    "log-to-console": {
+      "chat-logging": {
+        "empty-message-warning": {
+          default: false,
+        },
+        "expired-message-warning": {
+          default: false,
+        },
+        "not-secure-marker": {
+          default: true,
+        },
+      },
+      "invalid-statistics": {
+        default: true,
+      },
+      "ignored-advancements": {
+        default: true,
+      },
+      "set-block-in-far-chunk": {
+        default: true,
+      },
+      "unrecognized-recipes": {
+        default: false,
+      },
+      "legacy-material-initialization": {
+        default: false,
+      },
+      "null-id-disconnections": {
+        default: true,
+      },
+      "player-login-locations": {
+        default: true,
+      },
+      "invalid-legacy-text-component": {
+        default: true,
+      },
+      "plugin-library-loader": {
+        downloads: {
+          default: true,
+        },
+        "start-load-libraries-for-plugin": {
+          default: true,
+        },
+        "library-loaded": {
+          default: true,
+        },
+      },
+    },
+    message: {
+      "unknown-command": {
+        default: "default",
+      },
+    },
+    rebrand: {
+      "server-mod-name": {
+        default: "Leaf",
+      },
+      "server-gui-name": {
+        default: "Leaf Console",
+      },
     },
     "region-format": {
       "format-name": {
@@ -570,20 +644,6 @@ const config = {
       },
       "io-flush-delay": {
         default: -1,
-      },
-      "linear-use-virtual-thread": {
-        default: true,
-      },
-    },
-    "lag-compensation": {
-      enabled: {
-        default: false,
-      },
-      "enable-for-water": {
-        default: false,
-      },
-      "enable-for-lava": {
-        default: false,
       },
     },
     "remove-change-non-editable-sign-warning": {
@@ -606,19 +666,6 @@ const config = {
       },
       "only-log-thrown": {
         default: true,
-      },
-    },
-    rebrand: {
-      "server-mod-name": {
-        default: "Leaf",
-      },
-      "server-gui-name": {
-        default: "Leaf Console",
-      },
-    },
-    message: {
-      "unknown-command": {
-        default: "default",
       },
     },
     "vanilla-username-check": {

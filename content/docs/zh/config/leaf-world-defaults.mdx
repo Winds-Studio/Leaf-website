@@ -1,0 +1,42 @@
+---
+title: Leaf 世界配置
+description: "Leaf 世界配置文件的各配置项与默认值"
+---
+
+import { ConfigSwitch } from "@/components/config/config-viewer"
+
+import leafWorldDefaultsLatestZh from "./message/leaf-world-defaults-latest-zh.ts"
+import leafWorldDefaultsLatest from "@/components/config/data/leaf-world-defaults-latest"
+
+以下 YAML 展示了 Leaf 世界配置文件（`config/leaf-world-defaults.yml`）的结构及其默认的值。
+
+点击配置项即可查看详细说明。
+
+<ConfigSwitch
+  data={{
+    "26.3": leafWorldDefaultsLatest,
+  }}
+  messages={{
+    "26.3": leafWorldDefaultsLatestZh,
+  }}
+/>
+
+## 为单个世界覆盖配置项 [#world-override]
+
+如需为某个世界设置不同的值，请在对应的维度目录下创建 `leaf-world.yml`。写入要修改的配置项，随后执行 `/leaf reload` 或重启服务器即可使配置生效。其余配置项均继承自 `config/leaf-world-defaults.yml`。
+
+例如，以下配置只调整下界中弹射物加载区块的数量上限：
+
+```yaml title="world/dimensions/minecraft/the_nether/leaf-world.yml"
+config-version: "3.1"
+performance:
+  max-projectile-chunk-loads:
+    per-tick: 5
+    per-projectile:
+      max: 5
+```
+
+<Callout type="warn" title="注意">
+  请从 `leaf-world-defaults.yml` 中复制 `config-version`。如果缺少此配置项或版本号过旧，Leaf
+  会写入当前版本号并重写文件。已有的配置值会保留，但 **注释会被删除**。
+</Callout>

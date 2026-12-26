@@ -1,0 +1,67 @@
+---
+title: 概述
+description: "了解 Leaf 的配置文件结构及其他配置项"
+---
+
+## 配置文件
+
+除了自身的配置文件，Leaf 还沿用了 Paper 及其他上游服务端的配置文件。
+
+点击下方的文件名即可查看各配置文件的详细说明。
+
+<Files>
+  <Folder name="config" defaultOpen>
+    <FileLink name="leaf-global.yml" href="./leaf-global" />
+    <FileLink name="leaf-world-defaults.yml" href="./leaf-world-defaults" />
+    <FileLink name="leaf-loader.yml" href="./leaf-loader" />
+    <FileLink name="gale-global.yml" href="./gale-global" />
+    <FileLink name="gale-world-defaults.yml" href="./gale-world-defaults" />
+    <FileLink
+      name="paper-global.yml"
+      href="https://docs.papermc.io/paper/reference/global-configuration/"
+    />
+    <FileLink
+      name="paper-world-defaults.yml"
+      href="https://docs.papermc.io/paper/reference/world-configuration/"
+    />
+  </Folder>
+  <Folder name="world/dimensions/minecraft/<dimension>" defaultOpen>
+    <FileLink name="gale-world.yml" href="./gale-world-defaults" />
+    <FileLink
+      name="paper-world.yml"
+      href="https://docs.papermc.io/paper/reference/world-configuration/"
+    />
+  </Folder>
+  <FileLink name="purpur.yml" href="https://purpurmc.org/docs/purpur/configuration/" />
+  <FileLink
+    name="spigot.yml"
+    href="https://docs.papermc.io/paper/reference/spigot-configuration/"
+  />
+  <FileLink
+    name="bukkit.yml"
+    href="https://docs.papermc.io/paper/reference/bukkit-configuration/"
+  />
+</Files>
+
+`<dimension>` 表示各维度的目录。可以在维度目录下创建 `leaf-world.yml`，为该世界单独覆盖 `leaf-world-default.yml` 中的指定配置项。Gale 的世界配置也遵循相同的规则。
+
+## 其他配置项
+
+<Cards>
+  <Card
+    title="Leaf JVM 参数"
+    href="./jvm-flags"
+    description="Leaf 提供的一些 JVM 启动参数，用于优化和实用性。"
+  />
+  <Card
+    title="杂项配置"
+    href="./misc-config"
+    description="Leaf 在其他服务端配置文件中修改的配置项。"
+  />
+</Cards>
+
+## 重载配置
+
+`/leaf reload` 只会重载 Leaf 的配置。
+
+部分配置项（包括异步模块的配置项）不支持热重载，修改后需要重启服务器。
