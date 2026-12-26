@@ -23,8 +23,8 @@ Click each configuration option to view its details.
 
 ## Override options for a world [#world-override]
 
-To use different values in one world, create `leaf-world.yml` in the folder of that dimension. Only add the options you
-want to change. Other options inherit from `config/leaf-world-defaults.yml`.
+To use different values in one world, create `leaf-world.yml` in the folder of that dimension. Add the options you
+want to change, then run `/leaf reload` or restart the server to apply them. Other options inherit from `config/leaf-world-defaults.yml`.
 
 For example, to change the projectile chunk loading limits only in the nether:
 
@@ -37,7 +37,7 @@ performance:
       max: 5
 ```
 
-Copy `config-version` from your `leaf-world-defaults.yml` If it is missing or outdated, Leaf adds
-the current version and rewrites the file. Your values are kept, but **comments are removed**.
-
-Leaf does not create this file for you. Run `/leaf reload` or restart the server to apply it.
+<Callout type="warn" title="Warning">
+  Copy `config-version` from your `leaf-world-defaults.yml`. If it is missing or outdated, Leaf adds
+  the current version and rewrites the file. Your values are kept, but **comments are removed**.
+</Callout>

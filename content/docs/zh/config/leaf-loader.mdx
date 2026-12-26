@@ -1,0 +1,28 @@
+---
+title: Leaf 加载器配置
+description: "Leaf 加载器的各项配置和功能"
+---
+
+import { ConfigViewer } from "@/components/config/config-viewer"
+
+import leafLoaderZh from "./message/leaf-loader-zh.ts"
+import leafLoader from "@/components/config/data/leaf-loader"
+
+Leaf 使用自己的加载器 [QuantumLeaper](https://github.com/Winds-Studio/QuantumLeaper) 启动，以提供一些实用功能。
+
+首次开服时，加载器会创建 `config/leaf-loader.yml`，随后关服，以便你在服务器实际启动前编辑该文件。
+
+## 配置
+
+点击配置项即可查看详细说明。
+
+<ConfigViewer data={leafLoader} messages={leafLoaderZh} version="latest" />
+
+## 自动更新 [#auto-update]
+
+启用自动更新后，无需定期手动检查 Leaf 更新，可节省您的服务器维护时间。加载器会下载当前 Minecraft 版本对应的最新 Leaf 构建，并在下次启动服务器时应用更新。
+
+有两个更新渠道可供选择：
+
+- `stable`：跟随稳定构建。这些构建没有已知的严重问题，适合在生产环境中使用。
+- `experimental`：跟随最新构建，适合希望体验新功能和尝鲜实验性优化的用户。这些构建可能存在严重问题，不建议在生产环境中使用。
