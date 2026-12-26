@@ -1,7 +1,7 @@
 import type { ConfigMessages } from "@/components/config/config-viewer"
 import type config from "@/components/config/data/leaf-global-1-21-1"
 
-const leafGlobal1211En: ConfigMessages<typeof config> = {
+const en: ConfigMessages<typeof config> = {
   async: {
     __desc__: `This section contains asynchronous features intended to reduce the load on the main thread (Server Thread) by processing tasks asynchronously.`,
     "async-entity-tracker": {
@@ -740,4 +740,4 @@ const leafGlobal1211En: ConfigMessages<typeof config> = {
   },
 }
 
-export default leafGlobal1211En
+export default en

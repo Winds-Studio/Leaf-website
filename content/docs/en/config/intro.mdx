@@ -10,40 +10,37 @@ Leaf has own configurations, and inherits other configuration files from Paper a
 Click each file below to check detailed option description for each config.
 
 <Files>
-    <Folder name="config" defaultOpen>
-        <FileLink name="leaf-global.yml" href="./leaf-global" />
-        <FileLink name="leaf-world-defaults.yml" href="./leaf-world-defaults" />
-        <FileLink name="leaf-loader.yml" href="./leaf-loader" />
-        <FileLink name="gale-global.yml" href="./gale-global" />
-        <FileLink name="gale-world-defaults.yml" href="./gale-world-defaults" />
-        <FileLink
-            name="paper-global.yml"
-            href="https://docs.papermc.io/paper/reference/global-configuration/"
-        />
-        <FileLink
-            name="paper-world-defaults.yml"
-            href="https://docs.papermc.io/paper/reference/world-configuration/"
-        />
-    </Folder>
-    <Folder name="world/dimensions/minecraft/<dimension>" defaultOpen>
-        <FileLink name="gale-world.yml" href="./gale-world-defaults" />
-        <FileLink
-            name="paper-world.yml"
-            href="https://docs.papermc.io/paper/reference/world-configuration/"
-        />
-    </Folder>
+  <Folder name="config" defaultOpen>
+    <FileLink name="leaf-global.yml" href="./leaf-global" />
+    <FileLink name="leaf-world-defaults.yml" href="./leaf-world-defaults" />
+    <FileLink name="leaf-loader.yml" href="./leaf-loader" />
+    <FileLink name="gale-global.yml" href="./gale-global" />
+    <FileLink name="gale-world-defaults.yml" href="./gale-world-defaults" />
     <FileLink
-        name="purpur.yml"
-        href="https://purpurmc.org/docs/purpur/configuration/"
+      name="paper-global.yml"
+      href="https://docs.papermc.io/paper/reference/global-configuration/"
     />
     <FileLink
-        name="spigot.yml"
-        href="https://docs.papermc.io/paper/reference/spigot-configuration/"
+      name="paper-world-defaults.yml"
+      href="https://docs.papermc.io/paper/reference/world-configuration/"
     />
+  </Folder>
+  <Folder name="world/dimensions/minecraft/<dimension>" defaultOpen>
+    <FileLink name="gale-world.yml" href="./gale-world-defaults" />
     <FileLink
-        name="bukkit.yml"
-        href="https://docs.papermc.io/paper/reference/bukkit-configuration/"
+      name="paper-world.yml"
+      href="https://docs.papermc.io/paper/reference/world-configuration/"
     />
+  </Folder>
+  <FileLink name="purpur.yml" href="https://purpurmc.org/docs/purpur/configuration/" />
+  <FileLink
+    name="spigot.yml"
+    href="https://docs.papermc.io/paper/reference/spigot-configuration/"
+  />
+  <FileLink
+    name="bukkit.yml"
+    href="https://docs.papermc.io/paper/reference/bukkit-configuration/"
+  />
 </Files>
 
 `<dimension>` stands for each dimension folder. You can create `leaf-world.yml` under dimension folder to override specific option in `leaf-world-default.yml` for the certain world. Gale world config works the same way.
@@ -51,16 +48,16 @@ Click each file below to check detailed option description for each config.
 ## Other options
 
 <Cards>
-    <Card
-        title="Leaf JVM flags"
-        href="./jvm-flags"
-        description="Useful JVM flags provided by Leaf for performance and functionality."
-    />
-    <Card
-        title="Misc config"
-        href="./misc-config"
-        description="Options that Leaf changed in other server configurations"
-    />
+  <Card
+    title="Leaf JVM flags"
+    href="./jvm-flags"
+    description="Useful JVM flags provided by Leaf for performance and functionality."
+  />
+  <Card
+    title="Misc config"
+    href="./misc-config"
+    description="Options that Leaf changed in other server configurations"
+  />
 </Cards>
 
 ## Reloading

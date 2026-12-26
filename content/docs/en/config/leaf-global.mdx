@@ -1,30 +1,33 @@
 ---
 title: Leaf global config
-description: "Every option in Leaf configuration with its default value"
+description: "Every option in Leaf config with its default value"
 ---
+
+import { ConfigSwitch } from "@/components/config/config-viewer"
 
 import leafGlobal1211En from "./message/leaf-global-1-21-1-en.ts"
 import leafGlobal1214En from "./message/leaf-global-1-21-4-en.ts"
-import { ConfigSwitch } from "@/components/config/config-viewer"
+import leafGlobal12111En from "./message/leaf-global-1-21-11-en.ts"
 import leafGlobalLatestEn from "./message/leaf-global-latest-en.ts"
 import leafGlobal1211 from "@/components/config/data/leaf-global-1-21-1"
 import leafGlobal1214 from "@/components/config/data/leaf-global-1-21-4"
+import leafGlobal12111 from "@/components/config/data/leaf-global-1-21-11"
 import leafGlobalLatest from "@/components/config/data/leaf-global-latest"
 
 The YAML config below shows the structure and default config values of Leaf's global config (`config/leaf-global.yml`).
 
 Click each option to view its details.
 
-You can hot reload it using `/leaf reload`. Hot reload for async modules is **not supported**.
-
 <ConfigSwitch
   data={{
-    "1.21.11": leafGlobalLatest,
+    "26.3": leafGlobalLatest,
+    "1.21.11": leafGlobal12111,
     "1.21.4": leafGlobal1214,
     "1.21.1": leafGlobal1211,
   }}
   messages={{
-    "1.21.11": leafGlobalLatestEn,
+    "26.3": leafGlobalLatestEn,
+    "1.21.11": leafGlobal12111En,
     "1.21.4": leafGlobal1214En,
     "1.21.1": leafGlobal1211En,
   }}

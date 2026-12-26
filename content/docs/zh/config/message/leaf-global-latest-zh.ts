@@ -1,7 +1,7 @@
 import type { ConfigMessages } from "@/components/config/config-viewer"
 import type config from "@/components/config/data/leaf-global-latest"
 
-const en: ConfigMessages<typeof config> = {
+const zh: ConfigMessages<typeof config> = {
   async: {
     __desc__: `本节包含异步相关的功能，旨在通过将部分任务异步处理，来降低主线程（Server Thread）的负载。`,
     "async-chunk-send": {
@@ -1146,4 +1146,4 @@ const en: ConfigMessages<typeof config> = {
   },
 }
 
-export default en
+export default zh
