@@ -1,0 +1,43 @@
+---
+title: Leaf world config
+description: "Every option in per-world Leaf config with its default value"
+---
+
+import { ConfigSwitch } from "@/components/config/config-viewer"
+
+import leafWorldDefaultsLatestEn from "./message/leaf-world-defaults-latest-en.ts"
+import leafWorldDefaultsLatest from "@/components/config/data/leaf-world-defaults-latest"
+
+The YAML config below shows the structure and default config values of Leaf's world config (`config/leaf-world-defaults.yml`).
+
+Click each configuration option to view its details.
+
+<ConfigSwitch
+  data={{
+    "26.3": leafWorldDefaultsLatest,
+  }}
+  messages={{
+    "26.3": leafWorldDefaultsLatestEn,
+  }}
+/>
+
+## Override options for a world [#world-override]
+
+To use different values in one world, create `leaf-world.yml` in the folder of that dimension. Only add the options you
+want to change. Other options inherit from `config/leaf-world-defaults.yml`.
+
+For example, to change the projectile chunk loading limits only in the nether:
+
+```yaml title="world/dimensions/minecraft/the_nether/leaf-world.yml"
+config-version: "3.1"
+performance:
+  max-projectile-chunk-loads:
+    per-tick: 5
+    per-projectile:
+      max: 5
+```
+
+Copy `config-version` from your `leaf-world-defaults.yml` If it is missing or outdated, Leaf adds
+the current version and rewrites the file. Your values are kept, but **comments are removed**.
+
+Leaf does not create this file for you. Run `/leaf reload` or restart the server to apply it.

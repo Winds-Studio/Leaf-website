@@ -7,6 +7,7 @@
     "---Configuration---",
     "config/intro",
     "config/leaf-global",
+    "config/leaf-world-defaults",
     "config/leaf-loader",
     "config/gale-global",
     "config/gale-world-defaults",
