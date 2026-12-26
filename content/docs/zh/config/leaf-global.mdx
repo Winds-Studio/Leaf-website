@@ -7,25 +7,27 @@ import { ConfigSwitch } from "@/components/config/config-viewer"
 
 import leafGlobal1211Zh from "./message/leaf-global-1-21-1-zh.ts"
 import leafGlobal1214Zh from "./message/leaf-global-1-21-4-zh.ts"
+import leafGlobal12111Zh from "./message/leaf-global-1-21-11-zh.ts"
 import leafGlobalLatestZh from "./message/leaf-global-latest-zh.ts"
 import leafGlobal1211 from "@/components/config/data/leaf-global-1-21-1"
 import leafGlobal1214 from "@/components/config/data/leaf-global-1-21-4"
+import leafGlobal12111 from "@/components/config/data/leaf-global-1-21-11"
 import leafGlobalLatest from "@/components/config/data/leaf-global-latest"
 
 以下 YAML 配置展示了 Leaf 全局配置（`config/leaf-global.yml`）的结构及其默认的值。
 
 点击各个配置项以查看详细描述。
 
-使用 `/leaf reload` 重载 Leaf 配置。但是目前 **不支持** 重载异步部分的配置。
-
 <ConfigSwitch
   data={{
-    "1.21.11": leafGlobalLatest,
+    "26.3": leafGlobalLatest,
+    "1.21.11": leafGlobal12111,
     "1.21.4": leafGlobal1214,
     "1.21.1": leafGlobal1211,
   }}
   messages={{
-    "1.21.11": leafGlobalLatestZh,
+    "26.3": leafGlobalLatestZh,
+    "1.21.11": leafGlobal12111Zh,
     "1.21.4": leafGlobal1214Zh,
     "1.21.1": leafGlobal1211Zh,
   }}
