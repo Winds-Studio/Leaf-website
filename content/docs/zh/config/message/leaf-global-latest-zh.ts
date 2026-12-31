@@ -727,6 +727,9 @@ const zh: ConfigMessages<typeof config> = {
       "use-legacy-tracker-ticking": {
         desc: `[TODO]`,
       },
+      "knockback-synchronization": {
+        desc: `近战命中时，如果服务端仍判定玩家在空中，Leaf 会根据近期稳定的延迟数据预测玩家是否已在客户端落地。如果已落地，则按地面状态计算垂直击退。启用 KnockbackSync 插件时，此配置项不生效。`,
+      },
     },
     "locator-bar-max-distance": {
       desc: `[TODO]`,
@@ -757,6 +760,9 @@ const zh: ConfigMessages<typeof config> = {
           <p class="custom-block-title custom-block-title-default">注意</p>
           如果设为 \`-1\` 或极大的数值，玩家将可以使用黑客端的一些发包功能，并且可能利用 [Nocom 漏洞](https://github.com/nerdsinspace/nocom-explanation)。调整此选项前请充分评估潜在风险。
           </div>`,
+      },
+      "update-players-every-tick": {
+        desc: `将玩家移动的检查频率从每两刻一次提高到每刻一次。其他玩家可能更早看到移动，但带宽占用会显著增加。在 30 名玩家同时移动的测试中，每名玩家的出站流量增加了约 34%。`,
       },
     },
     "spawner-settings": {
