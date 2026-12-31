@@ -704,6 +704,9 @@ const de: ConfigMessages<typeof config> = {
       "use-legacy-tracker-ticking": {
         desc: `[TODO]`,
       },
+      "knockback-synchronization": {
+        desc: `Wenn der Server einen Spieler bei einem Nahkampftreffer noch in der Luft sieht, schätzt Leaf anhand aktueller, stabiler Latenzwerte, ob der Spieler auf seinem Client bereits gelandet ist. In diesem Fall berechnet Leaf den vertikalen Rückstoß wie am Boden. Bei aktiviertem KnockbackSync-Plugin hat diese Option keine Wirkung.`,
+      },
     },
     "locator-bar-max-distance": {
       desc: `[TODO]`,
@@ -731,6 +734,9 @@ const de: ConfigMessages<typeof config> = {
           <p class="custom-block-title custom-block-title-default">Achtung</p>
           Wenn auf \`-1\` oder einen großen positiven Wert gesetzt, können Spieler einige Paket-Module von Hack-Clients nutzen und sind auch in der Lage, den [Nocom Exploit](https://github.com/nerdsinspace/nocom-explanation) zu nutzen! Das Anpassen dieser Option erfordert eine sorgfältige Abwägung möglicher Exploits.
           </div>`,
+      },
+      "update-players-every-tick": {
+        desc: `Prüft die Bewegung von Spielern jeden Tick statt alle zwei Ticks. Andere Spieler können Bewegungen dadurch früher sehen. Der Bandbreitenbedarf steigt deutlich. In einem Test mit 30 Spielern in Bewegung stieg der ausgehende Datenverkehr pro Spieler um etwa 34 %.`,
       },
     },
     "spawner-settings": {

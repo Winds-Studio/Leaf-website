@@ -406,6 +406,9 @@ const config = {
       "use-legacy-tracker-ticking": {
         default: false,
       },
+      "knockback-synchronization": {
+        default: false,
+      },
     },
     "locator-bar-max-distance": {
       default: 0,
@@ -416,6 +419,9 @@ const config = {
     player: {
       "max-use-item-distance": {
         default: 1.0000001,
+      },
+      "update-players-every-tick": {
+        default: false,
       },
     },
     "spawner-settings": {

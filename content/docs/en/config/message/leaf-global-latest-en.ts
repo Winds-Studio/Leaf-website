@@ -727,6 +727,9 @@ const en: ConfigMessages<typeof config> = {
       "use-legacy-tracker-ticking": {
         desc: `[TODO: recommended true for PVP servers]Whether to use pre-1.14 legacy tracking ticking, which gives smoother PVP experience with faster knockback responses.`,
       },
+      "knockback-synchronization": {
+        desc: `If the server still sees a player in the air when a melee hit lands, Leaf uses recent, stable latency samples to predict whether the player has already landed on their client. If so, the hit uses grounded vertical knockback. This option has no effect while the KnockbackSync plugin is enabled.`,
+      },
     },
     "locator-bar-max-distance": {
       desc: `[TODO: give a recommended value]Maximum distance in blocks at which players show up on each other's locator bar.<br>
@@ -759,6 +762,9 @@ const en: ConfigMessages<typeof config> = {
           <p class="custom-block-title custom-block-title-default">Attention</p>
           If set to \`-1\` or any large positive values, players can use some packet modules of hack clients, and are also able to use [Nocom Exploit](https://github.com/nerdsinspace/nocom-explanation)! Adjusting this option requires careful consideration of potential exploits.
           </div>`,
+      },
+      "update-players-every-tick": {
+        desc: `Checks player movement every tick instead of every two ticks. Other players may see movement sooner, at a significantly higher bandwidth cost. In a test with 30 moving players, outbound traffic per player increased by about 34%.`,
       },
     },
     "spawner-settings": {
